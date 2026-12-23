@@ -24,7 +24,6 @@ public class PolicyService {
     private final AgentRepository agentRepo;
     private final PolicyTypeRepository typeRepo;
     private final PremiumCalculationService premiumCalculationService;
-    private final EmailService emailService;
     private final PdfService pdfService;
 
     public PolicyService(PolicyRepository repo,
@@ -32,14 +31,12 @@ public class PolicyService {
                          AgentRepository agentRepo,
                          PolicyTypeRepository typeRepo,
                          PremiumCalculationService premiumCalculationService,
-                         EmailService emailService,
                          PdfService pdfService) {
         this.repo = repo;
         this.customerRepo = customerRepo;
         this.agentRepo = agentRepo;
         this.typeRepo = typeRepo;
         this.premiumCalculationService = premiumCalculationService;
-        this.emailService = emailService;
         this.pdfService = pdfService;
     }
 
@@ -95,9 +92,6 @@ public class PolicyService {
         Policy saved = repo.save(policy);
         log.info("Policy created: id={}, polno={}, custId={}, premium={}",
                 saved.getId(), saved.getPolno(), saved.getCustId(), saved.getPremium());
-
-        customerRepo.findById(saved.getCustId()).ifPresent(c ->
-                emailService.sendPolicyIssued(c.getEmail(), c.getName(), saved.getPolno(), saved.getPremium()));
 
         return toDTO(saved);
     }

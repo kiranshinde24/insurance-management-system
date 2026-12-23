@@ -32,14 +32,13 @@ class ClaimServiceTest {
     @Mock private CustomerRepository customerRepo;
     @Mock private AgentRepository agentRepo;
     @Mock private PolicyTypeRepository typeRepo;
-    @Mock private EmailService emailService;
     @Mock private FileStorageService fileStorageService;
 
     private ClaimService service;
 
     @BeforeEach
     void setUp() {
-        service = new ClaimService(repo, policyRepo, customerRepo, agentRepo, typeRepo, emailService, fileStorageService);
+        service = new ClaimService(repo, policyRepo, customerRepo, agentRepo, typeRepo, fileStorageService);
     }
 
     private Policy samplePolicy() {
@@ -133,7 +132,6 @@ class ClaimServiceTest {
 
         assertThat(result.getStatus()).isEqualTo("Approved");
         assertThat(result.getApprovedAmount()).isEqualByComparingTo("450");
-        verify(emailService).sendClaimStatus(eq("jane@example.com"), eq("Jane"), eq("POL-001"), eq(true), eq(new BigDecimal("450")));
     }
 
     @Test
@@ -159,7 +157,6 @@ class ClaimServiceTest {
         ClaimDTO result = service.reject(1);
 
         assertThat(result.getStatus()).isEqualTo("Rejected");
-        verify(emailService).sendClaimStatus(eq("jane@example.com"), eq("Jane"), eq("POL-001"), eq(false), isNull());
     }
 
     @Test

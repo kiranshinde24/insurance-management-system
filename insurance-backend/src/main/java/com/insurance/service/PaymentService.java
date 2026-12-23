@@ -21,18 +21,15 @@ public class PaymentService {
     private final PaymentRepository repo;
     private final PolicyRepository policyRepo;
     private final CustomerRepository customerRepo;
-    private final EmailService emailService;
     private final PdfService pdfService;
 
     public PaymentService(PaymentRepository repo,
                           PolicyRepository policyRepo,
                           CustomerRepository customerRepo,
-                          EmailService emailService,
                           PdfService pdfService) {
         this.repo = repo;
         this.policyRepo = policyRepo;
         this.customerRepo = customerRepo;
-        this.emailService = emailService;
         this.pdfService = pdfService;
     }
 
@@ -89,10 +86,6 @@ public class PaymentService {
         Payment saved = repo.save(payment);
         log.info("Payment recorded: id={}, polId={}, amount={}, mode={}",
                 saved.getId(), saved.getPolId(), saved.getAmount(), saved.getMode());
-
-        policyRepo.findById(saved.getPolId()).ifPresent(policy ->
-                customerRepo.findById(policy.getCustId()).ifPresent(c ->
-                        emailService.sendPaymentReceived(c.getEmail(), c.getName(), policy.getPolno(), saved.getAmount())));
 
         return toDTO(saved);
     }

@@ -30,7 +30,6 @@ class PolicyServiceTest {
     @Mock private AgentRepository agentRepo;
     @Mock private PolicyTypeRepository typeRepo;
     @Mock private PremiumCalculationService premiumCalculationService;
-    @Mock private EmailService emailService;
     @Mock private PdfService pdfService;
 
     private PolicyService service;
@@ -38,7 +37,7 @@ class PolicyServiceTest {
     @BeforeEach
     void setUp() {
         service = new PolicyService(repo, customerRepo, agentRepo, typeRepo,
-                premiumCalculationService, emailService, pdfService);
+                premiumCalculationService, pdfService);
     }
 
     private Customer sampleCustomer() {
@@ -76,7 +75,6 @@ class PolicyServiceTest {
 
         assertThat(saved.getPremium()).isEqualByComparingTo("123.45");
         assertThat(saved.getStatus()).isEqualTo("Active");
-        verify(emailService).sendPolicyIssued(eq("jane@example.com"), eq("Jane Doe"), anyString(), eq(new BigDecimal("123.45")));
     }
 
     @Test

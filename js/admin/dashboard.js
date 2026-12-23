@@ -165,11 +165,4 @@ if (themeToggleBtn) {
   });
 }
 
-async function runExpiryCheck() {
-  var result = await apiPost("/admin/policies/run-expiry-check", {});
-  if (result.error) { showToast(result.error, "#dc2626"); return; }
-  showToast("Expiry check complete — " + result.processed + " polic" + (result.processed === 1 ? "y" : "ies") + " processed.");
-  loadDashboard();
-}
-
 loadDashboard();

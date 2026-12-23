@@ -75,12 +75,6 @@
             <artifactId>spring-boot-starter-validation</artifactId>
         </dependency>
 
-        <!-- Email (Spring Mail via Gmail SMTP) -->
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-mail</artifactId>
-        </dependency>
-
         <!-- PDF generation for policy certificates & payment receipts -->
         <dependency>
             <groupId>org.apache.pdfbox</groupId>

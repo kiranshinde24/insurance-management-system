@@ -1,7 +1,6 @@
 package com.insurance.controller;
 
 import com.insurance.dto.PolicyDTO;
-import com.insurance.service.PolicyExpiryScheduler;
 import com.insurance.service.PolicyService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -18,18 +17,9 @@ import java.util.Map;
 public class PolicyController {
 
     private final PolicyService service;
-    private final PolicyExpiryScheduler expiryScheduler;
 
-    public PolicyController(PolicyService service, PolicyExpiryScheduler expiryScheduler) {
+    public PolicyController(PolicyService service) {
         this.service = service;
-        this.expiryScheduler = expiryScheduler;
-    }
-
-    /** Admin: manually trigger the expiry/renewal check instead of waiting for the daily cron. */
-    @PostMapping("/admin/policies/run-expiry-check")
-    public ResponseEntity<?> runExpiryCheck() {
-        int processed = expiryScheduler.checkAll();
-        return ResponseEntity.ok(Map.of("message", "Expiry check complete", "processed", processed));
     }
 
     // ========== PREMIUM CALCULATOR (admin + agent, live preview before saving) ==========

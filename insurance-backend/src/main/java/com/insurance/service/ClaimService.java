@@ -25,7 +25,6 @@ public class ClaimService {
     private final CustomerRepository customerRepo;
     private final AgentRepository agentRepo;
     private final PolicyTypeRepository typeRepo;
-    private final EmailService emailService;
     private final FileStorageService fileStorageService;
 
     public ClaimService(ClaimRepository repo,
@@ -33,14 +32,12 @@ public class ClaimService {
                         CustomerRepository customerRepo,
                         AgentRepository agentRepo,
                         PolicyTypeRepository typeRepo,
-                        EmailService emailService,
                         FileStorageService fileStorageService) {
         this.repo = repo;
         this.policyRepo = policyRepo;
         this.customerRepo = customerRepo;
         this.agentRepo = agentRepo;
         this.typeRepo = typeRepo;
-        this.emailService = emailService;
         this.fileStorageService = fileStorageService;
     }
 
@@ -124,7 +121,6 @@ public class ClaimService {
         claim.setStatus("Approved");
         Claim saved = repo.save(claim);
         log.info("Claim approved: id={}, approvedAmount={}", saved.getId(), approvedAmount);
-        notifyClaimStatus(saved, true, approvedAmount);
         return toDTO(saved);
     }
 
@@ -135,15 +131,7 @@ public class ClaimService {
         claim.setStatus("Rejected");
         Claim saved = repo.save(claim);
         log.info("Claim rejected: id={}", saved.getId());
-        notifyClaimStatus(saved, false, null);
         return toDTO(saved);
-    }
-
-    private void notifyClaimStatus(Claim claim, boolean approved, BigDecimal approvedAmount) {
-        Policy policy = policyRepo.findById(claim.getPolId()).orElse(null);
-        if (policy == null) return;
-        customerRepo.findById(policy.getCustId()).ifPresent(c ->
-                emailService.sendClaimStatus(c.getEmail(), c.getName(), policy.getPolno(), approved, approvedAmount));
     }
 
     private Claim findById(Integer id) {
