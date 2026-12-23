@@ -208,7 +208,7 @@ Authorization: Bearer <JWT_TOKEN>
 
 **Login Request:**
 ```json
-{ "username": "admin", "password": "admin@123" }
+{ "username": "admin", "password": "<set-your-own>" }
 ```
 **Login Response:**
 ```json
@@ -375,5 +375,5 @@ async function loadPolicies() {
 ## Default Admin Credentials
 ```
 Username: admin
-Password: admin@123
+Password: <set-your-own>
 ```

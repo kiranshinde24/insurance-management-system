@@ -1,5 +1,6 @@
 package com.insurance.service;
 
+import org.springframework.beans.factory.annotation.Value;
 import com.insurance.dto.AuthDTO.*;
 import com.insurance.exception.ConflictException;
 import com.insurance.exception.UnauthorizedException;
@@ -24,16 +25,19 @@ public class AuthService {
     private final PasswordEncoder encoder;
     private final RefreshTokenService refreshTokenService;
 
-    // Admin credentials stored as constants (can be moved to DB)
-    private static final String ADMIN_USERNAME = "admin";
-    private static final String ADMIN_PASSWORD = "admin@123";
+    private final String adminUsername;
+    private final String adminPassword;
     private static final Integer ADMIN_ID = 1000;
 
     public AuthService(CustomerRepository customerRepo,
                        AgentRepository agentRepo,
                        JwtUtil jwtUtil,
                        PasswordEncoder encoder,
-                       RefreshTokenService refreshTokenService) {
+                       RefreshTokenService refreshTokenService,
+                       @Value("${ADMIN_USERNAME}") String adminUsername,
+                       @Value("${ADMIN_PASSWORD}") String adminPassword) {
+        this.adminUsername = adminUsername;
+        this.adminPassword = adminPassword;
         this.customerRepo = customerRepo;
         this.agentRepo = agentRepo;
         this.jwtUtil = jwtUtil;
@@ -43,10 +47,10 @@ public class AuthService {
 
     public LoginResponse login(LoginRequest req) {
         // 1. Check admin
-        if (ADMIN_USERNAME.equalsIgnoreCase(req.getUsername()) &&
-            ADMIN_PASSWORD.equals(req.getPassword())) {
+        if (adminUsername.equalsIgnoreCase(req.getUsername()) &&
+            adminPassword.equals(req.getPassword())) {
             log.info("Login success: username={}, role=admin", req.getUsername());
-            return buildAuthResponse("admin", ADMIN_ID, "Admin", ADMIN_USERNAME);
+            return buildAuthResponse("admin", ADMIN_ID, "Admin", adminUsername);
         }
 
         // 2. Check agent
@@ -121,7 +125,7 @@ public class AuthService {
         String name;
 
         if ("admin".equals(role)) {
-            username = ADMIN_USERNAME;
+            username = adminUsername;
             name = "Admin";
         } else if ("agent".equals(role)) {
             Agent agent = agentRepo.findById(userId)

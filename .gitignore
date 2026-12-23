@@ -9,3 +9,5 @@ venv/
 .env.*
 !.env.example
 *.log
+insurance-backend/uploads/
+insurance-backend/logs/

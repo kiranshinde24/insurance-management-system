@@ -38,7 +38,8 @@ class AuthServiceTest {
 
     @BeforeEach
     void setUp() {
-        authService = new AuthService(customerRepo, agentRepo, jwtUtil, encoder, refreshTokenService);
+        authService = new AuthService(customerRepo, agentRepo, jwtUtil, encoder, refreshTokenService,
+                "admin", "test-only-password");
     }
 
     private RefreshToken sampleRefreshToken(Integer userId, String role) {
@@ -55,7 +56,7 @@ class AuthServiceTest {
     @Test
     @DisplayName("Logs in the admin using the hardcoded admin credentials")
     void login_admin_returnsAdminResponse() {
-        LoginRequest req = new LoginRequest("admin", "admin@123");
+        LoginRequest req = new LoginRequest("admin", "test-only-password");
         when(refreshTokenService.create(1000, "admin")).thenReturn(sampleRefreshToken(1000, "admin"));
         when(jwtUtil.generateToken("admin", "admin", 1000)).thenReturn("jwt-token");
 
@@ -71,7 +72,7 @@ class AuthServiceTest {
     @Test
     @DisplayName("Admin username check is case-insensitive")
     void login_adminUsernameDifferentCase_stillMatches() {
-        LoginRequest req = new LoginRequest("ADMIN", "admin@123");
+        LoginRequest req = new LoginRequest("ADMIN", "test-only-password");
         when(refreshTokenService.create(1000, "admin")).thenReturn(sampleRefreshToken(1000, "admin"));
         when(jwtUtil.generateToken(anyString(), eq("admin"), eq(1000))).thenReturn("jwt-token");
 

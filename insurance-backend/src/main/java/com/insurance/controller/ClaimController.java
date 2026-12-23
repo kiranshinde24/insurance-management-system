@@ -44,12 +44,6 @@ public class ClaimController {
         return service.getById(id);
     }
 
-    /** AI fraud/risk score for a claim, computed by the Python model in /insurance-ai. */
-    @GetMapping("/admin/claims/{id}/risk-score")
-    public com.insurance.dto.ClaimRiskDTO riskScore(@PathVariable Integer id) {
-        return service.getRiskScore(id);
-    }
-
     /** Admin approves a claim: PUT /api/admin/claims/{id}/approve  body: { "approvedAmount": 5000 } */
     @PutMapping("/admin/claims/{id}/approve")
     public ResponseEntity<?> approve(@PathVariable Integer id,

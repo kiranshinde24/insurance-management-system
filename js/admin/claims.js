@@ -99,45 +99,6 @@ async function openClaimModal(claimId) {
   }
 
   document.getElementById("claim-modal").style.display = "flex";
-  loadRiskScore(claimId);
-}
-
-// Fetches the AI fraud/risk score for the open claim and renders it as a
-// colored badge + up to a few reasons. Backed by the Python model in /insurance-ai
-// (see RiskScoringClient.java / ClaimController#riskScore on the backend).
-async function loadRiskScore(claimId) {
-  var content = document.getElementById("d-risk-content");
-  content.innerHTML = "<span style='color:#94a3b8;font-size:13px'>Loading risk score…</span>";
-
-  var risk = await apiGet("/admin/claims/" + claimId + "/risk-score");
-  if (!risk) {
-    content.innerHTML = "<span style='color:#94a3b8;font-size:13px'>Risk score unavailable</span>";
-    return;
-  }
-
-  if (!risk.available) {
-    content.innerHTML = "<span style='color:#94a3b8;font-size:13px'>" +
-      (risk.message || "AI risk scoring is currently unavailable") + "</span>";
-    return;
-  }
-
-  var colors = { Low: "#16a34a", Medium: "#d97706", High: "#dc2626" };
-  var color = colors[risk.riskLevel] || "#64748b";
-  var pct = Math.round((risk.riskScore || 0) * 100);
-
-  var html = "<span style='display:inline-block;padding:4px 10px;border-radius:999px;" +
-    "background:" + color + "22;color:" + color + ";font-weight:600;font-size:13px'>" +
-    risk.riskLevel + " risk — " + pct + "%</span>";
-
-  if (risk.topFactors && risk.topFactors.length) {
-    html += "<ul style='margin:8px 0 0 18px;padding:0;font-size:12.5px;color:#475569;line-height:1.6'>";
-    risk.topFactors.forEach(function (f) {
-      html += "<li>" + f.detail + "</li>";
-    });
-    html += "</ul>";
-  }
-
-  content.innerHTML = html;
 }
 
 // Real-file claims come back with an attachmentUrl (served from /uploads/...);

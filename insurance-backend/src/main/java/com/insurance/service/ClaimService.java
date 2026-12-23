@@ -1,7 +1,6 @@
 package com.insurance.service;
 
 import com.insurance.dto.ClaimDTO;
-import com.insurance.dto.ClaimRiskDTO;
 import com.insurance.exception.BadRequestException;
 import com.insurance.exception.ResourceNotFoundException;
 import com.insurance.model.*;
@@ -28,7 +27,6 @@ public class ClaimService {
     private final PolicyTypeRepository typeRepo;
     private final EmailService emailService;
     private final FileStorageService fileStorageService;
-    private final RiskScoringClient riskScoringClient;
 
     public ClaimService(ClaimRepository repo,
                         PolicyRepository policyRepo,
@@ -36,8 +34,7 @@ public class ClaimService {
                         AgentRepository agentRepo,
                         PolicyTypeRepository typeRepo,
                         EmailService emailService,
-                        FileStorageService fileStorageService,
-                        RiskScoringClient riskScoringClient) {
+                        FileStorageService fileStorageService) {
         this.repo = repo;
         this.policyRepo = policyRepo;
         this.customerRepo = customerRepo;
@@ -45,7 +42,6 @@ public class ClaimService {
         this.typeRepo = typeRepo;
         this.emailService = emailService;
         this.fileStorageService = fileStorageService;
-        this.riskScoringClient = riskScoringClient;
     }
 
     public List<ClaimDTO> getAll() {
@@ -141,48 +137,6 @@ public class ClaimService {
         log.info("Claim rejected: id={}", saved.getId());
         notifyClaimStatus(saved, false, null);
         return toDTO(saved);
-    }
-
-    /**
-     * Scores a claim for fraud risk via the AI microservice (see /insurance-ai).
-     * Builds the claim-history features (prior claims on this policy, days since
-     * the last one) from the DB, since only Java has that context.
-     */
-    public ClaimRiskDTO getRiskScore(Integer claimId) {
-        Claim claim = findById(claimId);
-        Policy policy = policyRepo.findById(claim.getPolId())
-                .orElseThrow(() -> new ResourceNotFoundException("Policy not found for this claim"));
-        PolicyType type = policy.getTypeId() != null
-                ? typeRepo.findById(policy.getTypeId()).orElse(null) : null;
-        Customer customer = customerRepo.findById(policy.getCustId()).orElse(null);
-
-        List<Claim> claimsOnPolicy = repo.findByPolId(policy.getId());
-        List<Claim> priorClaims = claimsOnPolicy.stream()
-                .filter(c -> !c.getId().equals(claim.getId()) && c.getDate().isBefore(claim.getDate()))
-                .toList();
-        int numPriorClaims = priorClaims.size();
-        Integer daysSinceLastClaim = priorClaims.stream()
-                .max(Comparator.comparing(Claim::getDate))
-                .map(c -> (int) ChronoUnit.DAYS.between(c.getDate(), claim.getDate()))
-                .orElse(null);
-
-        BigDecimal riskFactor = type != null && type.getRiskFactor() != null ? type.getRiskFactor() : BigDecimal.ONE;
-        String typeName = type != null ? type.getName() : "Term Life";
-
-        return riskScoringClient.scoreClaim(
-                claim.getAmount(),
-                claim.getDate(),
-                claim.getDescription(),
-                policy.getStart(),
-                policy.getEnd(),
-                policy.getSumAssured() != null ? policy.getSumAssured() : policy.getPremium().multiply(new BigDecimal("100")),
-                policy.getPremium(),
-                riskFactor,
-                typeName,
-                customer != null ? customer.getDob() : null,
-                numPriorClaims,
-                daysSinceLastClaim
-        );
     }
 
     private void notifyClaimStatus(Claim claim, boolean approved, BigDecimal approvedAmount) {

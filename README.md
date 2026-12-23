@@ -1,6 +1,6 @@
-# Insurance Policy Management System with AI-Based Fraud Detection
+# Insurance Policy Management System
 
-An end-to-end Insurance Policy Management System built using **Java, Spring Boot, MySQL, HTML, CSS, JavaScript, and Python**. The application manages insurance policies, customers, agents, payments, and claims, with an AI-powered microservice that evaluates submitted claims for potential fraud risk.
+An end-to-end Insurance Policy Management System built using **Java, Spring Boot, MySQL, HTML, CSS, JavaScript**. The application manages insurance policies, customers, agents, payments, and claims.
 
 ## Key Features
 
@@ -21,15 +21,7 @@ An end-to-end Insurance Policy Management System built using **Java, Spring Boot
 - Approve or reject claims.
 - Track claim status and approved amounts.
 
-### 4. AI-Based Fraud Risk Detection
-- Python-based machine learning microservice using a Random Forest classifier.
-- Evaluates insurance claims using claim amount, policy details, customer age, claim history, and claim description.
-- Generates a risk score between 0 and 1.
-- Categorizes claims into risk levels.
-- Provides contributing factors to help administrators understand potentially suspicious claims.
-- Integrated with the Spring Boot backend through REST APIs.
 
-**Model information:** The initial model is trained on 8,000 synthetic insurance claim records. Its recorded test ROC-AUC is approximately 0.765. This is an experimental baseline, not a measure of real-world fraud detection performance.
 ## Application Screenshots
 
 ### Authentication
@@ -46,7 +38,6 @@ An end-to-end Insurance Policy Management System built using **Java, Spring Boot
 |---|---|
 | ![Customer Details](screenshots/Admin_customer_details_page.PNG) | ![Claim Requests](screenshots/admin_claim_requested_page.PNG) |
 
-![Claim Details with AI Fraud Risk](screenshots/admin_claim_details_with_Ai%20Fraud_risk.PNG)
 
 ![Payments History](screenshots/admin_payments_history_page.PNG)
 
@@ -77,51 +68,12 @@ An end-to-end Insurance Policy Management System built using **Java, Spring Boot
 | Security | Spring Security, JWT |
 | Database | MySQL, Spring Data JPA, Hibernate |
 | Frontend | HTML5, CSS3, JavaScript |
-| AI/ML | Python, Scikit-learn, Random Forest |
-| AI API | FastAPI, Uvicorn |
 | Build Tool | Maven |
 | API Documentation | Swagger UI |
 | Testing | JUnit 5, Mockito, AssertJ, H2 |
 
 ## Project Architecture
 
-```text
-insurance-project-with-ai/
-│
-├── insurance-backend/
-│   ├── src/
-│   │   ├── main/
-│   │   │   ├── java/com/insurance/
-│   │   │   │   ├── config/
-│   │   │   │   ├── controller/
-│   │   │   │   ├── dto/
-│   │   │   │   ├── exception/
-│   │   │   │   ├── model/
-│   │   │   │   ├── repository/
-│   │   │   │   ├── security/
-│   │   │   │   └── service/
-│   │   │   └── resources/
-│   │   └── test/
-│   └── pom.xml
-│
-├── insurance-ai/
-│   ├── data/
-│   │   ├── generate_data.py
-│   │   └── claims_synthetic.csv
-│   ├── model/
-│   │   ├── fraud_model.joblib
-│   │   └── manifest.json
-│   ├── service/
-│   │   └── main.py
-│   ├── train_model.py
-│   └── requirements.txt
-│
-├── css/
-├── js/
-├── pages/
-├── .gitignore
-└── README.md
-```
 
 ## Application Setup
 
@@ -182,50 +134,6 @@ Backend runs at:
 
 `http://localhost:8080`
 
-### 4. Run the AI Microservice
-
-Open another terminal from the project root:
-
-```bash
-cd insurance-ai
-python -m venv venv
-```
-
-Activate the environment on Windows:
-
-```cmd
-venv\Scripts\activate
-```
-
-Install dependencies:
-
-```bash
-pip install -r requirements.txt
-```
-
-Start the AI service:
-
-```bash
-uvicorn service.main:app --host 0.0.0.0 --port 8000
-```
-
-AI service runs at:
-
-`http://localhost:8000`
-
-Health check:
-
-`http://localhost:8000/health`
-
-### 5. Run the Frontend
-
-Open the project root in VS Code and use the Live Server extension to launch:
-
-```text
-pages/login.html
-```
-
-The frontend communicates with the Spring Boot backend running on port 8080.
 
 ## API Documentation
 
@@ -237,7 +145,6 @@ OpenAPI specification:
 
 `http://localhost:8080/v3/api-docs`
 
-The AI microservice provides its API documentation at:
 
 `http://localhost:8000/docs`
 
@@ -251,18 +158,6 @@ Run tests from the backend directory:
 mvn test
 ```
 
-## AI Model Training
-
-The AI model can be retrained using the included synthetic claim dataset.
-
-From the `insurance-ai` directory:
-
-```bash
-python data/generate_data.py
-python train_model.py
-```
-
-The training pipeline uses claim-related features to learn patterns associated with potentially suspicious claims.
 
 ## Security Notes
 
@@ -274,7 +169,6 @@ The training pipeline uses claim-related features to learn patterns associated w
 
 ## Future Improvements
 
-- Improve fraud detection using real, appropriately anonymized insurance claim data.
 - Expand automated testing and model evaluation.
 - Add deployment using Docker.
 - Introduce CI/CD automation.
@@ -290,3 +184,6 @@ The training pipeline uses claim-related features to learn patterns associated w
 ---
 
 *Built as an end-to-end project combining backend development, database management, frontend development, application security, and machine learning.*
+
+## Admin login
+Set the `ADMIN_USERNAME` and `ADMIN_PASSWORD` environment variables before starting the backend.

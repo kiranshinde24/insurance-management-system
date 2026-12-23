@@ -112,7 +112,7 @@ class AuthControllerIntegrationTest {
         mockMvc.perform(post("/api/auth/login")
                         .contentType("application/json")
                         .content(objectMapper.writeValueAsString(Map.of(
-                                "username", "admin", "password", "admin@123"))))
+                                "username", "admin", "password", "test-only-password"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.role").value("admin"))
                 .andExpect(jsonPath("$.id").value(1000));
