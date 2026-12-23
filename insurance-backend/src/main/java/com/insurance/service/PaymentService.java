@@ -21,32 +21,15 @@ public class PaymentService {
     private final PaymentRepository repo;
     private final PolicyRepository policyRepo;
     private final CustomerRepository customerRepo;
-    private final PdfService pdfService;
 
     public PaymentService(PaymentRepository repo,
                           PolicyRepository policyRepo,
-                          CustomerRepository customerRepo,
-                          PdfService pdfService) {
+                          CustomerRepository customerRepo) {
         this.repo = repo;
         this.policyRepo = policyRepo;
         this.customerRepo = customerRepo;
-        this.pdfService = pdfService;
     }
 
-    /**
-     * Generates the payment receipt PDF. If requesterCustId is non-null, enforces that the
-     * requester actually owns the underlying policy (used by the customer-facing download endpoint).
-     */
-    public byte[] generateReceipt(Integer paymentId, Integer requesterCustId) {
-        Payment payment = repo.findById(paymentId)
-                .orElseThrow(() -> new ResourceNotFoundException("Payment not found"));
-        Policy policy = policyRepo.findById(payment.getPolId()).orElse(null);
-        if (requesterCustId != null && (policy == null || !requesterCustId.equals(policy.getCustId()))) {
-            throw new ForbiddenException("You are not authorized to view this receipt");
-        }
-        Customer customer = policy != null ? customerRepo.findById(policy.getCustId()).orElse(null) : null;
-        return pdfService.generatePaymentReceipt(payment, policy, customer);
-    }
 
     public List<PaymentDTO> getAll() {
         return repo.findAll().stream().map(this::toDTO).collect(Collectors.toList());

@@ -122,25 +122,4 @@ public class PolicyController {
         return service.getByCustomerId(custId);
     }
 
-    /** Customer downloads the PDF certificate for their own policy. */
-    @GetMapping("/customer/policies/{id}/certificate")
-    public ResponseEntity<?> customerCertificate(@PathVariable Integer id, Authentication auth) {
-        Integer custId = (Integer) auth.getCredentials();
-        byte[] pdf = service.generateCertificate(id, custId);
-        return pdfResponse(pdf, "policy-certificate-" + id + ".pdf");
-    }
-
-    /** Admin downloads the PDF certificate for any policy. */
-    @GetMapping("/admin/policies/{id}/certificate")
-    public ResponseEntity<?> adminCertificate(@PathVariable Integer id) {
-        byte[] pdf = service.generateCertificate(id, null);
-        return pdfResponse(pdf, "policy-certificate-" + id + ".pdf");
-    }
-
-    private ResponseEntity<byte[]> pdfResponse(byte[] pdf, String filename) {
-        return ResponseEntity.ok()
-                .header("Content-Type", "application/pdf")
-                .header("Content-Disposition", "attachment; filename=\"" + filename + "\"")
-                .body(pdf);
-    }
 }

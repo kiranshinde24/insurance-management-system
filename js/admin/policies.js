@@ -41,9 +41,6 @@ async function loadTable() {
           <button class="btn btn-sm btn-edit" onclick="editPolicy(${p.id})">Edit</button>
           <button class="btn btn-sm btn-del"  onclick="deletePolicy(${p.id})">Delete</button>
         </td>
-        <td>
-          <button class="btn btn-sm btn-edit" onclick="downloadCertificate(${p.id})">📄 PDF</button>
-        </td>
       </tr>`;
   });
 
@@ -62,9 +59,6 @@ function changePage(delta) {
   loadTable();
 }
 
-async function downloadCertificate(policyId) {
-  await apiDownload("/admin/policies/" + policyId + "/certificate", "policy-certificate-" + policyId + ".pdf");
-}
 
 // ============================================================
 // PREMIUM PREVIEW — auto-calculates as the form fields are filled in

@@ -24,8 +24,6 @@ async function raiseClaim(btn) {
   var amount      = Number(document.getElementById("claim-amount").value);
   var date        = document.getElementById("claim-date").value;
   var description = document.getElementById("claim-description").value.trim();
-  var fileInput   = document.getElementById("claim-file");
-  var file        = fileInput.files[0];
 
   clearFieldErrors(["claim-policy", "claim-amount", "claim-date", "claim-description"]);
 
@@ -42,17 +40,10 @@ async function raiseClaim(btn) {
     showToast("Claim amount must be greater than zero.", "#dc2626"); return;
   }
 
-  // Real file upload (multipart/form-data) — the file is stored on disk server-side
-  // and only its URL comes back, instead of stuffing base64 into the database.
-  var formData = new FormData();
-  formData.append("polId", polId);
-  formData.append("amount", amount);
-  formData.append("date", date);
-  formData.append("description", description);
-  if (file) formData.append("file", file);
-
-  setButtonLoading(btn, true, "Uploading...");
-  var result = await apiPostForm("/customer/claims", formData);
+  setButtonLoading(btn, true, "Submitting...");
+  var result = await apiPost("/customer/claims", {
+    polId: Number(polId), amount: amount, date: date, description: description
+  });
   setButtonLoading(btn, false);
   if (result.error) { showToast(result.error, "#dc2626"); return; }
 
@@ -61,7 +52,6 @@ async function raiseClaim(btn) {
   document.getElementById("claim-amount").value      = "";
   document.getElementById("claim-date").value        = "";
   document.getElementById("claim-description").value = "";
-  document.getElementById("claim-file").value        = "";
   loadTable();
 }
 

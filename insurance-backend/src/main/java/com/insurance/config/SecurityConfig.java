@@ -44,8 +44,6 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 // Public endpoints
                 .requestMatchers("/api/auth/**").permitAll()
-                // Uploaded claim attachments (served as static files, linked from the app)
-                .requestMatchers("/uploads/**").permitAll()
                 // API documentation (Swagger UI / OpenAPI spec)
                 .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
                 // Admin only

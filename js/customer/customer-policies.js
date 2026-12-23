@@ -23,16 +23,12 @@ async function loadTable() {
       "<td>" + niceDate(p.end) + "</td>" +
       "<td>" + badge(p.status) + "</td>" +
       "<td>" + (p.agentName || "-") + "</td>" +
-      "<td><button class='btn btn-sm btn-edit' onclick='downloadCertificate(" + p.id + ")'>📄 Download</button></td>" +
       "</tr>";
   });
 
-  if (!html) html = "<tr><td colspan='8' class='empty-state-cell'><div class='empty-state'><i class='fa-solid fa-file-contract'></i><span>No policies assigned yet</span></div></td></tr>";
+  if (!html) html = "<tr><td colspan='7' class='empty-state-cell'><div class='empty-state'><i class='fa-solid fa-file-contract'></i><span>No policies assigned yet</span></div></td></tr>";
   document.getElementById("tbody").innerHTML = html;
 }
 
-async function downloadCertificate(policyId) {
-  await apiDownload("/customer/policies/" + policyId + "/certificate", "policy-certificate-" + policyId + ".pdf");
-}
 
 loadTable();

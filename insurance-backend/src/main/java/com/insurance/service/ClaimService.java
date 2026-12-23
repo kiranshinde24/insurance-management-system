@@ -25,20 +25,17 @@ public class ClaimService {
     private final CustomerRepository customerRepo;
     private final AgentRepository agentRepo;
     private final PolicyTypeRepository typeRepo;
-    private final FileStorageService fileStorageService;
 
     public ClaimService(ClaimRepository repo,
                         PolicyRepository policyRepo,
                         CustomerRepository customerRepo,
                         AgentRepository agentRepo,
-                        PolicyTypeRepository typeRepo,
-                        FileStorageService fileStorageService) {
+                        PolicyTypeRepository typeRepo) {
         this.repo = repo;
         this.policyRepo = policyRepo;
         this.customerRepo = customerRepo;
         this.agentRepo = agentRepo;
         this.typeRepo = typeRepo;
-        this.fileStorageService = fileStorageService;
     }
 
     public List<ClaimDTO> getAll() {
@@ -67,34 +64,17 @@ public class ClaimService {
         return toDTO(findById(id));
     }
 
-    /** Customer raises a new claim (legacy path: attachment sent as base64 inside the JSON body) */
+
+    /** Customer raises a new claim. */
     @Transactional
     public ClaimDTO create(ClaimDTO dto) {
-        return create(dto, null);
-    }
-
-    /**
-     * Customer raises a new claim. If a MultipartFile is supplied (real file upload),
-     * it's stored on disk via FileStorageService and only the file's URL is persisted —
-     * this replaces stuffing base64 blobs into the database column.
-     */
-    @Transactional
-    public ClaimDTO create(ClaimDTO dto, org.springframework.web.multipart.MultipartFile file) {
         if (dto.getPolId() == null) throw new BadRequestException("Policy is required");
         if (dto.getAmount() == null) throw new BadRequestException("Claim amount is required");
         if (dto.getDate() == null) throw new BadRequestException("Claim date is required");
         if (dto.getDescription() == null || dto.getDescription().isBlank())
             throw new BadRequestException("Description is required");
 
-        String attachmentValue;
-        if (file != null && !file.isEmpty()) {
-            String url = fileStorageService.store(file);
-            // "path:" prefix distinguishes disk-stored files from legacy base64 blobs
-            attachmentValue = "path:" + file.getOriginalFilename() + "|" + file.getContentType() + "|" + url;
-        } else {
-            // legacy base64 format for backward compatibility with any existing frontend calls
-            attachmentValue = buildAttachment(dto);
-        }
+        String attachmentValue = buildAttachment(dto);
 
         Claim claim = Claim.builder()
                 .date(LocalDate.parse(dto.getDate()))

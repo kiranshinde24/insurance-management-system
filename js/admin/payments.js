@@ -20,11 +20,10 @@ async function loadTable() {
       "<td>" + (p.customerName || "-") + "</td>" +
       "<td><b style='color:#2563eb'>₹" + p.amount + "</b></td>" +
       "<td>" + p.mode + "</td>" +
-      "<td><button class='btn btn-sm btn-edit' onclick='downloadReceipt(" + p.id + ")'>🧾 PDF</button></td>" +
       "</tr>";
   });
 
-  if (!html) html = "<tr><td colspan='7' class='empty-state-cell'><div class='empty-state'><i class='fa-solid fa-receipt'></i><span>No records found</span></div></td></tr>";
+  if (!html) html = "<tr><td colspan='6' class='empty-state-cell'><div class='empty-state'><i class='fa-solid fa-receipt'></i><span>No records found</span></div></td></tr>";
   document.getElementById("tbody").innerHTML = html;
 
   document.getElementById("summary-row").innerHTML =
@@ -32,9 +31,6 @@ async function loadTable() {
     "<div class='sum-box'><h3>₹" + total.toLocaleString("en-IN") + "</h3><p>Total Collected</p></div>";
 }
 
-async function downloadReceipt(paymentId) {
-  await apiDownload("/admin/payments/" + paymentId + "/receipt", "payment-receipt-" + paymentId + ".pdf");
-}
 
 async function openAdd() {
   document.getElementById("f-date").value   = new Date().toISOString().split("T")[0];

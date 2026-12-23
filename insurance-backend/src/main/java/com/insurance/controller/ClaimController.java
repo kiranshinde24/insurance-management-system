@@ -6,7 +6,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -72,23 +71,6 @@ public class ClaimController {
         return ResponseEntity.ok(service.create(dto));
     }
 
-    /**
-     * Preferred path: real file upload via multipart/form-data. The file is stored on disk
-     * and only its URL is saved in the DB — no more base64 blobs.
-     * Form fields: polId, amount, date, description, file (optional)
-     */
-    @PostMapping(value = "/customer/claims", consumes = "multipart/form-data")
-    public ResponseEntity<?> customerCreateWithFile(@RequestParam Integer polId,
-                                                     @RequestParam BigDecimal amount,
-                                                     @RequestParam String date,
-                                                     @RequestParam String description,
-                                                     @RequestParam(required = false) MultipartFile file,
-                                                     Authentication auth) {
-        ClaimDTO dto = ClaimDTO.builder()
-                .polId(polId).amount(amount).date(date).description(description)
-                .build();
-        return ResponseEntity.ok(service.create(dto, file));
-    }
 
     // ========== AGENT ==========
 

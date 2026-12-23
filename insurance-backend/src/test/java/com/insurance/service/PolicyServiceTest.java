@@ -30,14 +30,13 @@ class PolicyServiceTest {
     @Mock private AgentRepository agentRepo;
     @Mock private PolicyTypeRepository typeRepo;
     @Mock private PremiumCalculationService premiumCalculationService;
-    @Mock private PdfService pdfService;
 
     private PolicyService service;
 
     @BeforeEach
     void setUp() {
         service = new PolicyService(repo, customerRepo, agentRepo, typeRepo,
-                premiumCalculationService, pdfService);
+                premiumCalculationService);
     }
 
     private Customer sampleCustomer() {
@@ -203,35 +202,6 @@ class PolicyServiceTest {
         assertThat(result.getStatus()).isEqualTo("Expired");
     }
 
-    @Test
-    @DisplayName("generateCertificate rejects a customer trying to view another customer's certificate")
-    void generateCertificate_wrongOwner_throwsForbidden() {
-        Policy policy = Policy.builder().id(1).custId(1).typeId(2).agentId(null)
-                .start(LocalDate.now()).end(LocalDate.now().plusYears(1))
-                .premium(new BigDecimal("100.00")).status("Active").build();
-        when(repo.findById(1)).thenReturn(Optional.of(policy));
-
-        assertThatThrownBy(() -> service.generateCertificate(1, 999))
-                .isInstanceOf(ForbiddenException.class);
-
-        verifyNoInteractions(pdfService);
-    }
-
-    @Test
-    @DisplayName("generateCertificate succeeds for the owning customer")
-    void generateCertificate_correctOwner_generatesPdf() {
-        Policy policy = Policy.builder().id(1).custId(1).typeId(2).agentId(null)
-                .start(LocalDate.now()).end(LocalDate.now().plusYears(1))
-                .premium(new BigDecimal("100.00")).status("Active").build();
-        when(repo.findById(1)).thenReturn(Optional.of(policy));
-        when(customerRepo.findById(1)).thenReturn(Optional.of(sampleCustomer()));
-        when(typeRepo.findById(2)).thenReturn(Optional.of(sampleType()));
-        when(pdfService.generatePolicyCertificate(any(), any(), any(), any())).thenReturn(new byte[]{1, 2, 3});
-
-        byte[] result = service.generateCertificate(1, 1);
-
-        assertThat(result).isEqualTo(new byte[]{1, 2, 3});
-    }
 
     @Test
     @DisplayName("calculatePremium throws when the policy type doesn't exist")

@@ -32,13 +32,12 @@ class ClaimServiceTest {
     @Mock private CustomerRepository customerRepo;
     @Mock private AgentRepository agentRepo;
     @Mock private PolicyTypeRepository typeRepo;
-    @Mock private FileStorageService fileStorageService;
 
     private ClaimService service;
 
     @BeforeEach
     void setUp() {
-        service = new ClaimService(repo, policyRepo, customerRepo, agentRepo, typeRepo, fileStorageService);
+        service = new ClaimService(repo, policyRepo, customerRepo, agentRepo, typeRepo);
     }
 
     private Policy samplePolicy() {

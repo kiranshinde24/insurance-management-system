@@ -69,16 +69,12 @@ async function loadTable() {
       "<td><b>" + (p.policyNumber || "-") + "</b></td>" +
       "<td>₹" + p.amount + "</td>" +
       "<td>" + p.mode + "</td>" +
-      "<td><button class='btn btn-sm btn-edit' onclick='downloadReceipt(" + p.id + ")'>🧾 Download</button></td>" +
       "</tr>";
   });
 
-  if (!html) html = "<tr><td colspan='5' class='empty-state-cell'><div class='empty-state'><i class='fa-solid fa-receipt'></i><span>No payments recorded</span></div></td></tr>";
+  if (!html) html = "<tr><td colspan='4' class='empty-state-cell'><div class='empty-state'><i class='fa-solid fa-receipt'></i><span>No payments recorded</span></div></td></tr>";
   document.getElementById("tbody").innerHTML = html;
 }
 
-async function downloadReceipt(paymentId) {
-  await apiDownload("/customer/payments/" + paymentId + "/receipt", "payment-receipt-" + paymentId + ".pdf");
-}
 
 loadTable();

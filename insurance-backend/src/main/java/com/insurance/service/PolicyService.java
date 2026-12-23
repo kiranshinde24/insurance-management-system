@@ -24,36 +24,19 @@ public class PolicyService {
     private final AgentRepository agentRepo;
     private final PolicyTypeRepository typeRepo;
     private final PremiumCalculationService premiumCalculationService;
-    private final PdfService pdfService;
 
     public PolicyService(PolicyRepository repo,
                          CustomerRepository customerRepo,
                          AgentRepository agentRepo,
                          PolicyTypeRepository typeRepo,
-                         PremiumCalculationService premiumCalculationService,
-                         PdfService pdfService) {
+                         PremiumCalculationService premiumCalculationService) {
         this.repo = repo;
         this.customerRepo = customerRepo;
         this.agentRepo = agentRepo;
         this.typeRepo = typeRepo;
         this.premiumCalculationService = premiumCalculationService;
-        this.pdfService = pdfService;
     }
 
-    /**
-     * Generates the policy certificate PDF. If requesterCustId is non-null, enforces that the
-     * requester actually owns the policy (used by the customer-facing download endpoint).
-     */
-    public byte[] generateCertificate(Integer policyId, Integer requesterCustId) {
-        Policy policy = findById(policyId);
-        if (requesterCustId != null && !requesterCustId.equals(policy.getCustId())) {
-            throw new ForbiddenException("You are not authorized to view this policy's certificate");
-        }
-        Customer customer = customerRepo.findById(policy.getCustId()).orElse(null);
-        PolicyType type = policy.getTypeId() != null ? typeRepo.findById(policy.getTypeId()).orElse(null) : null;
-        Agent agent = policy.getAgentId() != null ? agentRepo.findById(policy.getAgentId()).orElse(null) : null;
-        return pdfService.generatePolicyCertificate(policy, customer, type, agent);
-    }
 
     public List<PolicyDTO> getAll() {
         return repo.findAll().stream().map(this::toDTO).collect(Collectors.toList());

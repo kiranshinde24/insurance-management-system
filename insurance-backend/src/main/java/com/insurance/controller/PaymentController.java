@@ -56,27 +56,4 @@ public class PaymentController {
         return service.getByAgentId(agentId);
     }
 
-    // ========== RECEIPTS ==========
-
-    /** Customer downloads the PDF receipt for their own payment. */
-    @GetMapping("/customer/payments/{id}/receipt")
-    public ResponseEntity<?> customerReceipt(@PathVariable Integer id, Authentication auth) {
-        Integer custId = (Integer) auth.getCredentials();
-        byte[] pdf = service.generateReceipt(id, custId);
-        return pdfResponse(pdf, "payment-receipt-" + id + ".pdf");
-    }
-
-    /** Admin downloads the PDF receipt for any payment. */
-    @GetMapping("/admin/payments/{id}/receipt")
-    public ResponseEntity<?> adminReceipt(@PathVariable Integer id) {
-        byte[] pdf = service.generateReceipt(id, null);
-        return pdfResponse(pdf, "payment-receipt-" + id + ".pdf");
-    }
-
-    private ResponseEntity<byte[]> pdfResponse(byte[] pdf, String filename) {
-        return ResponseEntity.ok()
-                .header("Content-Type", "application/pdf")
-                .header("Content-Disposition", "attachment; filename=\"" + filename + "\"")
-                .body(pdf);
-    }
 }
