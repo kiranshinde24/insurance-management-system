@@ -169,6 +169,18 @@ class ClaimServiceTest {
         assertThat(result).isEmpty();
         verifyNoInteractions(repo);
     }
+    @Test
+void create_otherCustomersPolicy_throwsForbidden() {
+    ClaimDTO dto = ClaimDTO.builder()
+            .polId(1).amount(new BigDecimal("500"))
+            .date(LocalDate.now().toString())
+            .description("Broken arm").build();
+    when(policyRepo.findById(1)).thenReturn(Optional.of(samplePolicy()));
+
+    assertThatThrownBy(() -> service.create(dto, 99))
+            .isInstanceOf(com.insurance.exception.ForbiddenException.class);
+    verify(repo, never()).save(any());
+}
 
     @Test
     @DisplayName("getByCustomerId returns claims for all of the customer's policies")
