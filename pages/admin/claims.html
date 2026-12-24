@@ -53,7 +53,9 @@
         <select id="filter-status" onchange="currentPage = 0; loadTable()">
           <option value="">All Status</option>
           <option>Pending</option>
-          <option>Completed</option>
+          <option>Under review</option>
+          <option>Approved</option>
+          <option>Rejected</option>
         </select>
       </div>
 
@@ -173,6 +175,7 @@
 
       <div class="modal-footer">
         <button class="btn btn-gray" onclick="document.getElementById('claim-modal').style.display='none'">Close</button>
+        <button class="btn btn-primary" id="d-review-btn" onclick="startReview(this)">Start review</button>
         <button class="btn btn-del" id="d-reject-btn" onclick="rejectClaim(this)">Reject</button>
         <button class="btn btn-primary" id="d-save-btn" onclick="saveApproved(this)">Save & Approve</button>
       </div>

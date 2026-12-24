@@ -56,6 +56,10 @@ public class ClaimController {
     public ResponseEntity<?> reject(@PathVariable Integer id) {
         return ResponseEntity.ok(service.reject(id));
     }
+    @PutMapping("/admin/claims/{id}/review")
+public ResponseEntity<?> startReview(@PathVariable Integer id) {
+    return ResponseEntity.ok(service.startReview(id));
+}
 
     // ========== CUSTOMER ==========
 
@@ -68,7 +72,8 @@ public class ClaimController {
     /** Legacy path: attachment (if any) sent as base64 inside the JSON body. */
     @PostMapping(value = "/customer/claims", consumes = "application/json")
     public ResponseEntity<?> customerCreate(@Valid @RequestBody ClaimDTO dto, Authentication auth) {
-        return ResponseEntity.ok(service.create(dto));
+        Integer custId = (Integer) auth.getCredentials();
+        return ResponseEntity.ok(service.create(dto, custId));
     }
 
 

@@ -22,6 +22,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -50,10 +51,10 @@ class ClaimServiceTest {
     @DisplayName("create rejects a claim without a policy id")
     void create_missingPolicyId_throwsBadRequest() {
         ClaimDTO dto = ClaimDTO.builder()
-                .amount(new BigDecimal("500")).date("2026-01-01").description("Broken arm")
+                .amount(new BigDecimal("500")).date(LocalDate.now().toString()).description("Broken arm")
                 .build();
 
-        assertThatThrownBy(() -> service.create(dto))
+        assertThatThrownBy(() -> service.create(dto,5))
                 .isInstanceOf(BadRequestException.class)
                 .hasMessageContaining("Policy is required");
     }
@@ -62,10 +63,10 @@ class ClaimServiceTest {
     @DisplayName("create rejects a claim without an amount")
     void create_missingAmount_throwsBadRequest() {
         ClaimDTO dto = ClaimDTO.builder()
-                .polId(1).date("2026-01-01").description("Broken arm")
+                .polId(1).date(LocalDate.now().toString()).description("Broken arm")
                 .build();
 
-        assertThatThrownBy(() -> service.create(dto))
+        assertThatThrownBy(() -> service.create(dto,5))
                 .isInstanceOf(BadRequestException.class)
                 .hasMessageContaining("Claim amount is required");
     }
@@ -74,10 +75,10 @@ class ClaimServiceTest {
     @DisplayName("create rejects a claim with a blank description")
     void create_blankDescription_throwsBadRequest() {
         ClaimDTO dto = ClaimDTO.builder()
-                .polId(1).amount(new BigDecimal("500")).date("2026-01-01").description("   ")
+                .polId(1).amount(new BigDecimal("500")).date(LocalDate.now().toString()).description("   ")
                 .build();
 
-        assertThatThrownBy(() -> service.create(dto))
+        assertThatThrownBy(() -> service.create(dto,5))
                 .isInstanceOf(BadRequestException.class)
                 .hasMessageContaining("Description is required");
     }
@@ -86,7 +87,7 @@ class ClaimServiceTest {
     @DisplayName("create saves a legacy base64 claim with status Pending")
     void create_legacyAttachment_savesWithPendingStatus() {
         ClaimDTO dto = ClaimDTO.builder()
-                .polId(1).amount(new BigDecimal("500")).date("2026-01-01")
+                .polId(1).amount(new BigDecimal("500")).date(LocalDate.now().toString())
                 .description("Broken arm").attachment("base64data")
                 .attachmentName("photo.png").attachmentType("image/png")
                 .build();
@@ -98,7 +99,7 @@ class ClaimServiceTest {
             return c;
         });
 
-        ClaimDTO saved = service.create(dto);
+        ClaimDTO saved = service.create(dto,5);
 
         assertThat(saved.getStatus()).isEqualTo("Pending");
         verify(repo).save(argThat(c -> "Pending".equals(c.getStatus())
@@ -119,7 +120,7 @@ class ClaimServiceTest {
     @Test
     @DisplayName("approve marks the claim Approved, stores the amount, and notifies the customer")
     void approve_validAmount_updatesClaimAndNotifies() {
-        Claim claim = Claim.builder().id(1).polId(1).status("Pending")
+        Claim claim = Claim.builder().id(1).polId(1).status("Under review")
                 .date(LocalDate.now()).amount(new BigDecimal("500")).build();
         when(repo.findById(1)).thenReturn(Optional.of(claim));
         when(repo.save(any(Claim.class))).thenAnswer(inv -> inv.getArgument(0));
@@ -145,7 +146,7 @@ class ClaimServiceTest {
     @Test
     @DisplayName("reject marks the claim Rejected and notifies the customer")
     void reject_updatesClaimStatusAndNotifies() {
-        Claim claim = Claim.builder().id(1).polId(1).status("Pending")
+        Claim claim = Claim.builder().id(1).polId(1).status("Under review")
                 .date(LocalDate.now()).amount(new BigDecimal("500")).build();
         when(repo.findById(1)).thenReturn(Optional.of(claim));
         when(repo.save(any(Claim.class))).thenAnswer(inv -> inv.getArgument(0));

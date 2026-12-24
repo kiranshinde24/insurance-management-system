@@ -61,6 +61,14 @@ function changePage(delta) {
   loadTable();
 }
 
+async function startReview(btn) {
+  setButtonLoading(btn, true, "Starting...");
+  var result = await apiPut("/admin/claims/" + openClaimId + "/review", {});
+  setButtonLoading(btn, false);
+  if (result.error) { showToast(result.error, "#dc2626"); return; }
+  openClaimModal(openClaimId);
+  loadTable();
+}
 async function openClaimModal(claimId) {
   openClaimId = claimId;
   var c = await apiGet("/admin/claims/" + claimId);
@@ -97,6 +105,11 @@ async function openClaimModal(claimId) {
     document.getElementById("d-approved-input").value = "";
     clearFieldErrors(["d-approved-input"]);
   }
+  var inReview = c.status === "Under review";
+document.getElementById("d-review-btn").style.display   = c.status === "Pending" ? "inline-flex" : "none";
+document.getElementById("d-approve-wrap").style.display = inReview ? "block" : "none";
+document.getElementById("d-save-btn").style.display     = inReview ? "inline-flex" : "none";
+document.getElementById("d-reject-btn").style.display   = inReview ? "inline-flex" : "none";
 
   document.getElementById("claim-modal").style.display = "flex";
 }

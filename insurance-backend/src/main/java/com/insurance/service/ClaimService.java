@@ -1,6 +1,7 @@
 package com.insurance.service;
 
 import com.insurance.dto.ClaimDTO;
+import com.insurance.exception.ConflictException;
 import com.insurance.exception.BadRequestException;
 import com.insurance.exception.ResourceNotFoundException;
 import com.insurance.model.*;
@@ -8,7 +9,7 @@ import com.insurance.repository.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import com.insurance.exception.ForbiddenException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -65,55 +66,80 @@ public class ClaimService {
     }
 
 
-    /** Customer raises a new claim. */
-    @Transactional
-    public ClaimDTO create(ClaimDTO dto) {
-        if (dto.getPolId() == null) throw new BadRequestException("Policy is required");
-        if (dto.getAmount() == null) throw new BadRequestException("Claim amount is required");
-        if (dto.getDate() == null) throw new BadRequestException("Claim date is required");
-        if (dto.getDescription() == null || dto.getDescription().isBlank())
-            throw new BadRequestException("Description is required");
+    /** Customer raises a new claim on their own policy. */
+@Transactional
+public ClaimDTO create(ClaimDTO dto, Integer custId) {
+    if (dto.getPolId() == null) throw new BadRequestException("Policy is required");
+    if (dto.getAmount() == null) throw new BadRequestException("Claim amount is required");
+    if (dto.getDate() == null) throw new BadRequestException("Claim date is required");
+    if (dto.getDescription() == null || dto.getDescription().isBlank())
+        throw new BadRequestException("Description is required");
 
-        String attachmentValue = buildAttachment(dto);
+    Policy policy = policyRepo.findById(dto.getPolId())
+            .orElseThrow(() -> new ResourceNotFoundException("Policy not found"));
 
-        Claim claim = Claim.builder()
-                .date(LocalDate.parse(dto.getDate()))
-                .amount(dto.getAmount())
-                .status("Pending")
-                .description(dto.getDescription())
-                .polId(dto.getPolId())
-                .attachment(attachmentValue)
-                .build();
+    if (!policy.getCustId().equals(custId))
+        throw new ForbiddenException("You can only claim on your own policy");
 
-        Claim saved = repo.save(claim);
-        log.info("Claim created: id={}, polId={}, amount={}", saved.getId(), saved.getPolId(), saved.getAmount());
-        return toDTO(saved);
-    }
+    LocalDate claimDate = LocalDate.parse(dto.getDate());
+    if (claimDate.isBefore(policy.getStart()) || claimDate.isAfter(policy.getEnd()))
+        throw new BadRequestException("Claim date is outside the policy period");
+
+    Claim claim = Claim.builder()
+            .date(claimDate)
+            .amount(dto.getAmount())
+            .status("Pending")
+            .description(dto.getDescription())
+            .polId(dto.getPolId())
+            .attachment(buildAttachment(dto))
+            .build();
+
+    Claim saved = repo.save(claim);
+    log.info("Claim created: id={}, polId={}, amount={}", saved.getId(), saved.getPolId(), saved.getAmount());
+    return toDTO(saved);
+}
 
     /** Admin approves a claim */
-    @Transactional
-    public ClaimDTO approve(Integer id, BigDecimal approvedAmount) {
-        if (approvedAmount == null || approvedAmount.compareTo(BigDecimal.ZERO) <= 0)
-            throw new BadRequestException("Valid approved amount is required");
+/** Admin starts reviewing a pending claim */
+@Transactional
+public ClaimDTO startReview(Integer id) {
+    Claim claim = findById(id);
+    requireStatus(claim, "Pending");
+    claim.setStatus("Under review");
+    return toDTO(repo.save(claim));
+}
 
-        Claim claim = findById(id);
-        claim.setApprovedAmount(approvedAmount);
-        claim.setStatus("Approved");
-        Claim saved = repo.save(claim);
-        log.info("Claim approved: id={}, approvedAmount={}", saved.getId(), approvedAmount);
-        return toDTO(saved);
-    }
+@Transactional
+public ClaimDTO approve(Integer id, BigDecimal approvedAmount) {
+    if (approvedAmount == null || approvedAmount.compareTo(BigDecimal.ZERO) <= 0)
+        throw new BadRequestException("Valid approved amount is required");
 
-    /** Admin rejects a claim */
-    @Transactional
-    public ClaimDTO reject(Integer id) {
-        Claim claim = findById(id);
-        claim.setStatus("Rejected");
-        Claim saved = repo.save(claim);
-        log.info("Claim rejected: id={}", saved.getId());
-        return toDTO(saved);
-    }
+    Claim claim = findById(id);
+    requireStatus(claim, "Under review");
+    if (approvedAmount.compareTo(claim.getAmount()) > 0)
+        throw new BadRequestException("Approved amount cannot exceed the claimed amount");
 
+    claim.setApprovedAmount(approvedAmount);
+    claim.setStatus("Approved");
+    Claim saved = repo.save(claim);
+    log.info("Claim approved: id={}, approvedAmount={}", saved.getId(), approvedAmount);
+    return toDTO(saved);
+}
+
+@Transactional
+public ClaimDTO reject(Integer id) {
+    Claim claim = findById(id);
+    requireStatus(claim, "Under review");
+    claim.setStatus("Rejected");
+    Claim saved = repo.save(claim);
+    log.info("Claim rejected: id={}", saved.getId());
+    return toDTO(saved);
+}
+
+private void requireStatus(Claim claim, String expected) {
+    if (!expected.equals(claim.getStatus()))
+        throw new ConflictException("Claim is '" + claim.getStatus() + "', it must be '" + expected + "'");
+}
     private Claim findById(Integer id) {
         return repo.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Claim not found"));

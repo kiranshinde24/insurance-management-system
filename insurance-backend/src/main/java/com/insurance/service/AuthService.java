@@ -99,7 +99,6 @@ public class AuthService {
                 .phone(req.getPhone())
                 .email(req.getEmail())
                 .city(req.getCity())
-                .agentId(req.getAgentId())
                 .username(req.getUsername())
                 .password(encoder.encode(req.getPassword()))
                 .build();

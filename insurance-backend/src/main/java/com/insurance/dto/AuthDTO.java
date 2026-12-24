@@ -61,8 +61,7 @@ public class AuthDTO {
         @Pattern(regexp = "^$|^[A-Z]{5}[0-9]{4}[A-Z]$", message = "PAN must be a valid 10-character PAN (e.g. ABCDE1234F)")
         private String pan;
 
-        @NotNull(message = "Please select an agent")
-        private Integer agentId;
+        
     }
 
     /** Body for POST /api/auth/refresh and POST /api/auth/logout */

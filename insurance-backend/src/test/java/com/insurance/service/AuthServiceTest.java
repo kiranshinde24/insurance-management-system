@@ -152,7 +152,6 @@ class AuthServiceTest {
         req.setCity("Pune");
         req.setDob("1995-05-05");
         req.setPan("ABCDE1234F");
-        req.setAgentId(1);
 
         when(customerRepo.existsByUsername("newuser")).thenReturn(false);
         when(agentRepo.existsByUsername("newuser")).thenReturn(false);

@@ -27,26 +27,6 @@ function validatePassword(password) {
   return "";
 }
 
-// Load agents from backend for dropdown
-async function loadAgentDropdown() {
-  var select = document.getElementById("agent");
-  select.innerHTML = "<option value=''>-- Select an Agent --</option>";
-
-  try {
-    var agents = await apiGet("/agents/list");
-    if (!agents) return;
-    agents.forEach(function (agent) {
-      var option = document.createElement("option");
-      option.value = agent.id;
-      option.textContent = agent.name + (agent.phone ? " (" + agent.phone + ")" : "");
-      select.appendChild(option);
-    });
-  } catch (e) {
-    console.error("Could not load agents", e);
-  }
-}
-
-loadAgentDropdown();
 
 async function doRegister(btn) {
   var fullname = document.getElementById("fullname").value.trim();
@@ -58,7 +38,6 @@ async function doRegister(btn) {
   var city     = document.getElementById("city").value.trim();
   var dob      = document.getElementById("dob").value;
   var pan      = document.getElementById("pan").value.trim().toUpperCase();
-  var agentId  = document.getElementById("agent").value;
 
   clearFieldErrors(["fullname", "email", "username", "password", "confirm-password", "dob", "agent"]);
 
@@ -71,11 +50,6 @@ async function doRegister(btn) {
   if (!dob)      { markFieldError("dob", "Required.");      missing = true; }
   if (missing) {
     showError("Name, email, username, password and DOB are required.");
-    return;
-  }
-  if (!agentId) {
-    markFieldError("agent", "Please select an agent.");
-    showError("Please select an agent.");
     return;
   }
   if (!isValidEmail(email)) {
@@ -106,7 +80,7 @@ async function doRegister(btn) {
         city:     city,
         dob:      dob,
         pan:      pan,
-        agentId:  Number(agentId)
+        
       })
     });
 
