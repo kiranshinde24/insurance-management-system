@@ -148,19 +148,31 @@ public class ClaimService {
     }
 
     @Transactional
-    public ClaimDTO reject(Integer id) {
+    public ClaimDTO reject(Integer id, String reason) {
+        if (reason == null || reason.trim().isEmpty()) {
+            throw new BadRequestException("Rejection reason is required");
+        }
+        String cleanReason = reason.trim();
+        if (cleanReason.length() > 500) {
+            throw new BadRequestException("Rejection reason must be at most 500 characters");
+        }
+
         Claim claim = findById(id);
         requireStatus(claim, "Under review");
         claim.setStatus("Rejected");
         Claim saved = repo.save(claim);
-        record(saved, "admin");
+        record(saved, "admin", cleanReason);
         log.info("Claim rejected: id={}", saved.getId());
         return toDTO(saved);
     }
 
     private void record(Claim claim, String changedBy) {
+        record(claim, changedBy, null);
+    }
+
+    private void record(Claim claim, String changedBy, String reason) {
         historyRepo.save(new ClaimStatusHistory(null, claim.getId(), claim.getStatus(),
-                changedBy, LocalDateTime.now()));
+                changedBy, LocalDateTime.now(), reason));
     }
 
     private void requireStatus(Claim claim, String expected) {

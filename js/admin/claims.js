@@ -102,6 +102,7 @@ async function openClaimModal(claimId) {
   document.getElementById("d-rejected-msg").style.display  = isRejected ? "block" : "none";
   document.getElementById("d-review-btn").style.display    = c.status === "Pending" ? "inline-flex" : "none";
   document.getElementById("d-approve-wrap").style.display  = inReview ? "block" : "none";
+  document.getElementById("d-reject-wrap").style.display   = inReview ? "block" : "none";
   document.getElementById("d-save-btn").style.display      = inReview ? "inline-flex" : "none";
   document.getElementById("d-reject-btn").style.display    = inReview ? "inline-flex" : "none";
 
@@ -109,7 +110,8 @@ async function openClaimModal(claimId) {
     document.getElementById("d-approved-show").innerText = c.approvedAmount ? "₹" + c.approvedAmount : "-";
   } else if (inReview) {
     document.getElementById("d-approved-input").value = "";
-    clearFieldErrors(["d-approved-input"]);
+    document.getElementById("d-reject-reason").value = "";
+    clearFieldErrors(["d-approved-input", "d-reject-reason"]);
   }
 
   document.getElementById("claim-modal").style.display = "flex";
@@ -151,6 +153,12 @@ async function loadClaimHistory(claimId) {
 
     item.appendChild(status);
     item.appendChild(meta);
+    if (entry.reason) {
+      var reasonEl = document.createElement("div");
+      reasonEl.className = "claim-timeline-reason";
+      reasonEl.textContent = "Reason: " + entry.reason;
+      item.appendChild(reasonEl);
+    }
     listEl.appendChild(item);
   });
 }
@@ -212,9 +220,23 @@ async function saveApproved(btn) {
 }
 
 async function rejectClaim(btn) {
+  var reason = document.getElementById("d-reject-reason").value.trim();
+  clearFieldErrors(["d-reject-reason"]);
+  if (!reason) {
+    markFieldError("d-reject-reason", "Rejection reason is required.");
+    showToast("Please enter a rejection reason.", "#dc2626");
+    return;
+  }
+  if (reason.length > 500) {
+    markFieldError("d-reject-reason", "Must be at most 500 characters.");
+    showToast("Rejection reason must be at most 500 characters.", "#dc2626");
+    return;
+  }
   if (!confirm("Reject this claim?")) return;
   setButtonLoading(btn, true, "Rejecting...");
-  var result = await apiPut("/admin/claims/" + openClaimId + "/reject", {});
+  var result = await apiPut("/admin/claims/" + openClaimId + "/reject", {
+    reason: reason
+  });
   setButtonLoading(btn, false);
   if (result.error) { showToast(result.error, "#dc2626"); return; }
 

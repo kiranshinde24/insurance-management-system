@@ -155,8 +155,8 @@ class ClaimServiceTest {
     }
 
     @Test
-    @DisplayName("reject marks the claim Rejected and notifies the customer")
-    void reject_updatesClaimStatusAndNotifies() {
+    @DisplayName("reject marks the claim Rejected and saves the trimmed reason in history")
+    void reject_updatesClaimStatusAndSavesReason() {
         Claim claim = Claim.builder().id(1).polId(1).status("Under review")
                 .date(LocalDate.now()).amount(new BigDecimal("500")).build();
         when(repo.findById(1)).thenReturn(Optional.of(claim));
@@ -165,12 +165,40 @@ class ClaimServiceTest {
         when(customerRepo.findById(5)).thenReturn(Optional.of(
                 Customer.builder().id(5).name("Jane").email("jane@example.com").build()));
 
-        ClaimDTO result = service.reject(1);
+        ClaimDTO result = service.reject(1, "  Missing hospital bill  ");
 
         assertThat(result.getStatus()).isEqualTo("Rejected");
         verify(historyRepo).save(argThat(h -> h.getClaimId().equals(1)
                 && "Rejected".equals(h.getStatus())
-                && "admin".equals(h.getChangedBy())));
+                && "admin".equals(h.getChangedBy())
+                && "Missing hospital bill".equals(h.getReason())));
+    }
+
+    @Test
+    @DisplayName("reject throws BadRequestException when reason is null or blank")
+    void reject_blankReason_throwsBadRequest() {
+        assertThatThrownBy(() -> service.reject(1, null))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessageContaining("required");
+        assertThatThrownBy(() -> service.reject(1, "   "))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessageContaining("required");
+
+        verifyNoInteractions(repo);
+        verifyNoInteractions(historyRepo);
+    }
+
+    @Test
+    @DisplayName("reject throws BadRequestException when reason exceeds 500 characters")
+    void reject_tooLongReason_throwsBadRequest() {
+        String tooLong = "a".repeat(501);
+
+        assertThatThrownBy(() -> service.reject(1, tooLong))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessageContaining("500");
+
+        verifyNoInteractions(repo);
+        verifyNoInteractions(historyRepo);
     }
 
     @Test
@@ -224,7 +252,7 @@ class ClaimServiceTest {
                 .date(LocalDate.now()).amount(new BigDecimal("500")).build();
         when(repo.findById(1)).thenReturn(Optional.of(claim));
 
-        assertThatThrownBy(() -> service.reject(1))
+        assertThatThrownBy(() -> service.reject(1, "Not covered"))
                 .isInstanceOf(ConflictException.class);
         verify(repo, never()).save(any());
         verify(historyRepo, never()).save(any());
@@ -236,8 +264,8 @@ class ClaimServiceTest {
         Claim claim = Claim.builder().id(1).polId(1).status("Under review")
                 .date(LocalDate.now()).amount(new BigDecimal("500")).build();
         List<ClaimStatusHistory> entries = List.of(
-                new ClaimStatusHistory(1, 1, "Pending", "customer:5", LocalDateTime.now().minusHours(2)),
-                new ClaimStatusHistory(2, 1, "Under review", "admin", LocalDateTime.now().minusHours(1))
+                new ClaimStatusHistory(1, 1, "Pending", "customer:5", LocalDateTime.now().minusHours(2), null),
+                new ClaimStatusHistory(2, 1, "Under review", "admin", LocalDateTime.now().minusHours(1), null)
         );
         when(repo.findById(1)).thenReturn(Optional.of(claim));
         when(historyRepo.findByClaimIdOrderByIdAsc(1)).thenReturn(entries);
@@ -264,7 +292,7 @@ class ClaimServiceTest {
     void getHistoryForCustomer_ownClaim_returnsHistory() {
         Claim claim = Claim.builder().id(1).polId(1).status("Pending")
                 .date(LocalDate.now()).amount(new BigDecimal("500")).build();
-        ClaimStatusHistory entry = new ClaimStatusHistory(1, 1, "Pending", "customer:5", LocalDateTime.now());
+        ClaimStatusHistory entry = new ClaimStatusHistory(1, 1, "Pending", "customer:5", LocalDateTime.now(), null);
         when(repo.findById(1)).thenReturn(Optional.of(claim));
         when(policyRepo.findById(1)).thenReturn(Optional.of(samplePolicy()));
         when(historyRepo.findByClaimIdOrderByIdAsc(1)).thenReturn(List.of(entry));

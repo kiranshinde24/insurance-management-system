@@ -128,6 +128,12 @@ async function openHistoryModal(claimId) {
 
     item.appendChild(status);
     item.appendChild(meta);
+    if (entry.reason) {
+      var reasonEl = document.createElement("div");
+      reasonEl.className = "claim-timeline-reason";
+      reasonEl.textContent = "Reason: " + entry.reason;
+      item.appendChild(reasonEl);
+    }
     listEl.appendChild(item);
   });
 }

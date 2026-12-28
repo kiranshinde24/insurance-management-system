@@ -867,6 +867,31 @@ body.dark .btn-theme-toggle {
   margin-top: 2px;
 }
 
+.claim-timeline-reason {
+  font-size: 12px;
+  color: #475569;
+  margin-top: 4px;
+  background: #fef2f2;
+  border-left: 3px solid #ef4444;
+  padding: 5px 8px;
+  border-radius: 4px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.claim-reason-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 9px;
+  font-size: 13px;
+  font-family: 'Inter', sans-serif;
+  outline: none;
+  margin-top: 4px;
+  resize: vertical;
+}
+
 .claim-timeline-empty {
   list-style: none;
   margin-left: -18px;
@@ -937,6 +962,17 @@ body.dark .claim-timeline-status {
 
 body.dark .claim-timeline-meta {
   color: #94a3b8;
+}
+
+body.dark .claim-timeline-reason {
+  color: #fecaca;
+  background: rgba(220, 38, 38, 0.12);
+}
+
+body.dark .claim-reason-input {
+  background: #0f172a;
+  color: #f1f5f9;
+  border-color: #334155;
 }
 
 body.dark .claim-rejected-box {

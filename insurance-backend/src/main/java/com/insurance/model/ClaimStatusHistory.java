@@ -26,4 +26,7 @@ public class ClaimStatusHistory {
 
     @Column(name = "Changed_At", nullable = false)
     private LocalDateTime changedAt;
+
+    @Column(name = "Reason", length = 500)
+    private String reason;
 }

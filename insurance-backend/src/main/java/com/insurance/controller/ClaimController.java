@@ -52,10 +52,12 @@ public class ClaimController {
         return ResponseEntity.ok(service.approve(id, amount));
     }
 
-    /** Admin rejects a claim: PUT /api/admin/claims/{id}/reject */
+    /** Admin rejects a claim: PUT /api/admin/claims/{id}/reject  body: { "reason": "..." } */
     @PutMapping("/admin/claims/{id}/reject")
-    public ResponseEntity<?> reject(@PathVariable Integer id) {
-        return ResponseEntity.ok(service.reject(id));
+    public ResponseEntity<?> reject(@PathVariable Integer id,
+                                    @RequestBody(required = false) Map<String, String> body) {
+        String reason = body != null ? body.get("reason") : null;
+        return ResponseEntity.ok(service.reject(id, reason));
     }
 
     @PutMapping("/admin/claims/{id}/review")

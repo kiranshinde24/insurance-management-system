@@ -154,7 +154,7 @@
           </div>
 
           <div style="margin-top:20px">
-            <!-- Pending: show input -->
+            <!-- Under review: show approve input -->
             <div id="d-approve-wrap">
               <div class="detail-section-title">Approve Claim</div>
               <input
@@ -164,6 +164,18 @@
                 placeholder="Enter approved amount (₹)"
                 style="width:100%;padding:11px 14px;border:1.5px solid #e2e8f0;border-radius:9px;font-size:14px;outline:none;font-family:'Inter',sans-serif;margin-top:4px"
               >
+            </div>
+
+            <!-- Under review: show reject reason input -->
+            <div id="d-reject-wrap" style="margin-top:16px">
+              <div class="detail-section-title">Rejection Reason</div>
+              <textarea
+                id="d-reject-reason"
+                class="claim-reason-input"
+                rows="3"
+                maxlength="500"
+                placeholder="Required if rejecting this claim (max 500 chars)"
+              ></textarea>
             </div>
 
             <!-- Approved: show green message -->
