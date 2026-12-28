@@ -61,11 +61,22 @@ function changePage(delta) {
   loadTable();
 }
 
+async function handleClaimActionError(result) {
+  var msg = result.message || result.error || "Something went wrong.";
+  showToast(msg, "#dc2626");
+  if (result.status === 409) {
+    await openClaimModal(openClaimId);
+    loadTable();
+  }
+}
+
 async function startReview(btn) {
   setButtonLoading(btn, true, "Starting...");
-  var result = await apiPut("/admin/claims/" + openClaimId + "/review", {});
+  var result = await apiPut("/admin/claims/" + openClaimId + "/review", {
+    version: openClaim ? openClaim.version : null
+  });
   setButtonLoading(btn, false);
-  if (result.error) { showToast(result.error, "#dc2626"); return; }
+  if (result.error) { await handleClaimActionError(result); return; }
   openClaimModal(openClaimId);
   loadTable();
 }
@@ -208,11 +219,12 @@ async function saveApproved(btn) {
 
   setButtonLoading(btn, true, "Saving...");
   var result = await apiPut("/admin/claims/" + openClaimId + "/approve", {
-    approvedAmount: amount
+    approvedAmount: amount,
+    version: openClaim ? openClaim.version : null
   });
   setButtonLoading(btn, false);
 
-  if (result.error) { showToast(result.error, "#dc2626"); return; }
+  if (result.error) { await handleClaimActionError(result); return; }
 
   document.getElementById("claim-modal").style.display = "none";
   showToast("Claim approved with ₹" + amount);
@@ -235,10 +247,11 @@ async function rejectClaim(btn) {
   if (!confirm("Reject this claim?")) return;
   setButtonLoading(btn, true, "Rejecting...");
   var result = await apiPut("/admin/claims/" + openClaimId + "/reject", {
-    reason: reason
+    reason: reason,
+    version: openClaim ? openClaim.version : null
   });
   setButtonLoading(btn, false);
-  if (result.error) { showToast(result.error, "#dc2626"); return; }
+  if (result.error) { await handleClaimActionError(result); return; }
 
   document.getElementById("claim-modal").style.display = "none";
   showToast("Claim rejected.", "#dc2626");

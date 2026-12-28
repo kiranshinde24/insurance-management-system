@@ -37,4 +37,5 @@ public class ClaimDTO {
     private String customerName;
     private String agentName;
     private String policyType;
+    private Long version;
 }

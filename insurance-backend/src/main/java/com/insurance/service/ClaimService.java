@@ -120,8 +120,9 @@ public class ClaimService {
 
     /** Admin starts reviewing a pending claim */
     @Transactional
-    public ClaimDTO startReview(Integer id) {
+    public ClaimDTO startReview(Integer id, Long expectedVersion) {
         Claim claim = findById(id);
+        requireVersion(claim, expectedVersion);
         requireStatus(claim, "Pending");
         claim.setStatus("Under review");
         Claim saved = repo.save(claim);
@@ -130,11 +131,12 @@ public class ClaimService {
     }
 
     @Transactional
-    public ClaimDTO approve(Integer id, BigDecimal approvedAmount) {
+    public ClaimDTO approve(Integer id, BigDecimal approvedAmount, Long expectedVersion) {
         if (approvedAmount == null || approvedAmount.compareTo(BigDecimal.ZERO) <= 0)
             throw new BadRequestException("Valid approved amount is required");
 
         Claim claim = findById(id);
+        requireVersion(claim, expectedVersion);
         requireStatus(claim, "Under review");
         if (approvedAmount.compareTo(claim.getAmount()) > 0)
             throw new BadRequestException("Approved amount cannot exceed the claimed amount");
@@ -148,7 +150,7 @@ public class ClaimService {
     }
 
     @Transactional
-    public ClaimDTO reject(Integer id, String reason) {
+    public ClaimDTO reject(Integer id, String reason, Long expectedVersion) {
         if (reason == null || reason.trim().isEmpty()) {
             throw new BadRequestException("Rejection reason is required");
         }
@@ -158,6 +160,7 @@ public class ClaimService {
         }
 
         Claim claim = findById(id);
+        requireVersion(claim, expectedVersion);
         requireStatus(claim, "Under review");
         claim.setStatus("Rejected");
         Claim saved = repo.save(claim);
@@ -173,6 +176,15 @@ public class ClaimService {
     private void record(Claim claim, String changedBy, String reason) {
         historyRepo.save(new ClaimStatusHistory(null, claim.getId(), claim.getStatus(),
                 changedBy, LocalDateTime.now(), reason));
+    }
+
+    private void requireVersion(Claim claim, Long expectedVersion) {
+        if (expectedVersion == null) {
+            throw new BadRequestException("Claim version is required");
+        }
+        if (!expectedVersion.equals(claim.getVersion())) {
+            throw new ConflictException("This claim was updated by another admin. Please reload and try again.");
+        }
     }
 
     private void requireStatus(Claim claim, String expected) {
@@ -222,6 +234,7 @@ public class ClaimService {
                 .customerName(customerName)
                 .agentName(agentName)
                 .policyType(typeName)
+                .version(c.getVersion())
                 .build();
     }
 }

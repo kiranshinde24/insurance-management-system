@@ -1,6 +1,7 @@
 package com.insurance.controller;
 
 import com.insurance.dto.ClaimDTO;
+import com.insurance.exception.BadRequestException;
 import com.insurance.model.ClaimStatusHistory;
 import com.insurance.service.ClaimService;
 import org.springframework.http.ResponseEntity;
@@ -44,25 +45,51 @@ public class ClaimController {
         return service.getById(id);
     }
 
-    /** Admin approves a claim: PUT /api/admin/claims/{id}/approve  body: { "approvedAmount": 5000 } */
+    /** Admin approves a claim: PUT /api/admin/claims/{id}/approve  body: { "approvedAmount": 5000, "version": 1 } */
     @PutMapping("/admin/claims/{id}/approve")
     public ResponseEntity<?> approve(@PathVariable Integer id,
-                                     @RequestBody Map<String, BigDecimal> body) {
-        BigDecimal amount = body.get("approvedAmount");
-        return ResponseEntity.ok(service.approve(id, amount));
+                                     @RequestBody Map<String, Object> body) {
+        BigDecimal amount = parseAmount(body.get("approvedAmount"));
+        Long version = parseVersion(body);
+        return ResponseEntity.ok(service.approve(id, amount, version));
     }
 
-    /** Admin rejects a claim: PUT /api/admin/claims/{id}/reject  body: { "reason": "..." } */
+    /** Admin rejects a claim: PUT /api/admin/claims/{id}/reject  body: { "reason": "...", "version": 1 } */
     @PutMapping("/admin/claims/{id}/reject")
     public ResponseEntity<?> reject(@PathVariable Integer id,
-                                    @RequestBody(required = false) Map<String, String> body) {
-        String reason = body != null ? body.get("reason") : null;
-        return ResponseEntity.ok(service.reject(id, reason));
+                                    @RequestBody(required = false) Map<String, Object> body) {
+        String reason = body != null && body.get("reason") != null ? body.get("reason").toString() : null;
+        Long version = parseVersion(body);
+        return ResponseEntity.ok(service.reject(id, reason, version));
     }
 
+    /** Admin starts reviewing a claim: PUT /api/admin/claims/{id}/review  body: { "version": 0 } */
     @PutMapping("/admin/claims/{id}/review")
-    public ResponseEntity<?> startReview(@PathVariable Integer id) {
-        return ResponseEntity.ok(service.startReview(id));
+    public ResponseEntity<?> startReview(@PathVariable Integer id,
+                                         @RequestBody(required = false) Map<String, Object> body) {
+        Long version = parseVersion(body);
+        return ResponseEntity.ok(service.startReview(id, version));
+    }
+
+    private Long parseVersion(Map<String, Object> body) {
+        if (body == null || body.get("version") == null) return null;
+        Object raw = body.get("version");
+        if (raw instanceof Number n) return n.longValue();
+        try {
+            return Long.parseLong(raw.toString());
+        } catch (NumberFormatException e) {
+            throw new BadRequestException("Invalid claim version");
+        }
+    }
+
+    private BigDecimal parseAmount(Object raw) {
+        if (raw == null) return null;
+        if (raw instanceof BigDecimal bd) return bd;
+        try {
+            return new BigDecimal(raw.toString());
+        } catch (NumberFormatException e) {
+            throw new BadRequestException("Invalid approved amount");
+        }
     }
 
     @GetMapping("/admin/claims/{id}/history")

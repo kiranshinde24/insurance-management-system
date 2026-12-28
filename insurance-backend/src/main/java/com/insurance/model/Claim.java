@@ -39,4 +39,8 @@ public class Claim {
 
     @Column(name = "Policy_ID")
     private Integer polId;
+
+    @Version
+    @Column(name = "Version", nullable = false, columnDefinition = "BIGINT DEFAULT 0")
+    private Long version;
 }

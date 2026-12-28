@@ -49,6 +49,16 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return build(HttpStatus.CONFLICT, ex.getMessage(), request, null);
     }
 
+    @ExceptionHandler({
+            org.springframework.orm.ObjectOptimisticLockingFailureException.class,
+            jakarta.persistence.OptimisticLockException.class
+    })
+    public ResponseEntity<ErrorResponse> handleOptimisticLock(Exception ex, HttpServletRequest request) {
+        logger.warn("409 optimistic lock conflict on " + request.getRequestURI());
+        return build(HttpStatus.CONFLICT,
+                "This claim was updated by another admin. Please reload and try again.", request, null);
+    }
+
     @ExceptionHandler(BadRequestException.class)
     public ResponseEntity<ErrorResponse> handleBadRequest(BadRequestException ex, HttpServletRequest request) {
         logger.debug("400 on " + request.getRequestURI() + ": " + ex.getMessage());

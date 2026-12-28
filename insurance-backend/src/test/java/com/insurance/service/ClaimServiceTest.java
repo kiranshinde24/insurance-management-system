@@ -117,29 +117,30 @@ class ClaimServiceTest {
     @Test
     @DisplayName("approve rejects a missing or non-positive approved amount")
     void approve_invalidAmount_throwsBadRequest() {
-        assertThatThrownBy(() -> service.approve(1, null))
+        assertThatThrownBy(() -> service.approve(1, null, 0L))
                 .isInstanceOf(BadRequestException.class);
-        assertThatThrownBy(() -> service.approve(1, BigDecimal.ZERO))
+        assertThatThrownBy(() -> service.approve(1, BigDecimal.ZERO, 0L))
                 .isInstanceOf(BadRequestException.class);
 
         verifyNoInteractions(repo);
     }
 
     @Test
-    @DisplayName("approve marks the claim Approved, stores the amount, and notifies the customer")
+    @DisplayName("approve marks the claim Approved, stores the amount, and records history when version matches")
     void approve_validAmount_updatesClaimAndNotifies() {
         Claim claim = Claim.builder().id(1).polId(1).status("Under review")
-                .date(LocalDate.now()).amount(new BigDecimal("500")).build();
+                .date(LocalDate.now()).amount(new BigDecimal("500")).version(1L).build();
         when(repo.findById(1)).thenReturn(Optional.of(claim));
         when(repo.save(any(Claim.class))).thenAnswer(inv -> inv.getArgument(0));
         when(policyRepo.findById(1)).thenReturn(Optional.of(samplePolicy()));
         when(customerRepo.findById(5)).thenReturn(Optional.of(
                 Customer.builder().id(5).name("Jane").email("jane@example.com").build()));
 
-        ClaimDTO result = service.approve(1, new BigDecimal("450"));
+        ClaimDTO result = service.approve(1, new BigDecimal("450"), 1L);
 
         assertThat(result.getStatus()).isEqualTo("Approved");
         assertThat(result.getApprovedAmount()).isEqualByComparingTo("450");
+        assertThat(result.getVersion()).isEqualTo(1L);
         verify(historyRepo).save(argThat(h -> h.getClaimId().equals(1)
                 && "Approved".equals(h.getStatus())
                 && "admin".equals(h.getChangedBy())));
@@ -150,24 +151,25 @@ class ClaimServiceTest {
     void approve_unknownClaim_throws() {
         when(repo.findById(99)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> service.approve(99, new BigDecimal("100")))
+        assertThatThrownBy(() -> service.approve(99, new BigDecimal("100"), 0L))
                 .isInstanceOf(ResourceNotFoundException.class);
     }
 
     @Test
-    @DisplayName("reject marks the claim Rejected and saves the trimmed reason in history")
+    @DisplayName("reject marks the claim Rejected and saves the trimmed reason in history when version matches")
     void reject_updatesClaimStatusAndSavesReason() {
         Claim claim = Claim.builder().id(1).polId(1).status("Under review")
-                .date(LocalDate.now()).amount(new BigDecimal("500")).build();
+                .date(LocalDate.now()).amount(new BigDecimal("500")).version(1L).build();
         when(repo.findById(1)).thenReturn(Optional.of(claim));
         when(repo.save(any(Claim.class))).thenAnswer(inv -> inv.getArgument(0));
         when(policyRepo.findById(1)).thenReturn(Optional.of(samplePolicy()));
         when(customerRepo.findById(5)).thenReturn(Optional.of(
                 Customer.builder().id(5).name("Jane").email("jane@example.com").build()));
 
-        ClaimDTO result = service.reject(1, "  Missing hospital bill  ");
+        ClaimDTO result = service.reject(1, "  Missing hospital bill  ", 1L);
 
         assertThat(result.getStatus()).isEqualTo("Rejected");
+        assertThat(result.getVersion()).isEqualTo(1L);
         verify(historyRepo).save(argThat(h -> h.getClaimId().equals(1)
                 && "Rejected".equals(h.getStatus())
                 && "admin".equals(h.getChangedBy())
@@ -177,10 +179,10 @@ class ClaimServiceTest {
     @Test
     @DisplayName("reject throws BadRequestException when reason is null or blank")
     void reject_blankReason_throwsBadRequest() {
-        assertThatThrownBy(() -> service.reject(1, null))
+        assertThatThrownBy(() -> service.reject(1, null, 0L))
                 .isInstanceOf(BadRequestException.class)
                 .hasMessageContaining("required");
-        assertThatThrownBy(() -> service.reject(1, "   "))
+        assertThatThrownBy(() -> service.reject(1, "   ", 0L))
                 .isInstanceOf(BadRequestException.class)
                 .hasMessageContaining("required");
 
@@ -193,7 +195,7 @@ class ClaimServiceTest {
     void reject_tooLongReason_throwsBadRequest() {
         String tooLong = "a".repeat(501);
 
-        assertThatThrownBy(() -> service.reject(1, tooLong))
+        assertThatThrownBy(() -> service.reject(1, tooLong, 0L))
                 .isInstanceOf(BadRequestException.class)
                 .hasMessageContaining("500");
 
@@ -202,31 +204,88 @@ class ClaimServiceTest {
     }
 
     @Test
-    @DisplayName("startReview moves a Pending claim to Under review and records history")
+    @DisplayName("startReview moves a Pending claim to Under review and records history when version matches")
     void startReview_pendingClaim_updatesStatusAndRecordsHistory() {
         Claim claim = Claim.builder().id(1).polId(1).status("Pending")
-                .date(LocalDate.now()).amount(new BigDecimal("500")).build();
+                .date(LocalDate.now()).amount(new BigDecimal("500")).version(0L).build();
         when(repo.findById(1)).thenReturn(Optional.of(claim));
         when(repo.save(any(Claim.class))).thenAnswer(inv -> inv.getArgument(0));
         when(policyRepo.findById(1)).thenReturn(Optional.of(samplePolicy()));
         when(customerRepo.findById(5)).thenReturn(Optional.of(Customer.builder().id(5).name("Jane").build()));
 
-        ClaimDTO result = service.startReview(1);
+        ClaimDTO result = service.startReview(1, 0L);
 
         assertThat(result.getStatus()).isEqualTo("Under review");
+        assertThat(result.getVersion()).isEqualTo(0L);
         verify(historyRepo).save(argThat(h -> h.getClaimId().equals(1)
                 && "Under review".equals(h.getStatus())
                 && "admin".equals(h.getChangedBy())));
     }
 
     @Test
+    @DisplayName("startReview throws ConflictException on a stale version")
+    void startReview_staleVersion_throwsConflict() {
+        Claim claim = Claim.builder().id(1).polId(1).status("Pending")
+                .date(LocalDate.now()).amount(new BigDecimal("500")).version(2L).build();
+        when(repo.findById(1)).thenReturn(Optional.of(claim));
+
+        assertThatThrownBy(() -> service.startReview(1, 1L))
+                .isInstanceOf(ConflictException.class)
+                .hasMessageContaining("updated by another admin");
+        verify(repo, never()).save(any());
+        verify(historyRepo, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("approve throws ConflictException on a stale version")
+    void approve_staleVersion_throwsConflict() {
+        Claim claim = Claim.builder().id(1).polId(1).status("Under review")
+                .date(LocalDate.now()).amount(new BigDecimal("500")).version(2L).build();
+        when(repo.findById(1)).thenReturn(Optional.of(claim));
+
+        assertThatThrownBy(() -> service.approve(1, new BigDecimal("200"), 1L))
+                .isInstanceOf(ConflictException.class)
+                .hasMessageContaining("updated by another admin");
+        verify(repo, never()).save(any());
+        verify(historyRepo, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("reject throws ConflictException on a stale version")
+    void reject_staleVersion_throwsConflict() {
+        Claim claim = Claim.builder().id(1).polId(1).status("Under review")
+                .date(LocalDate.now()).amount(new BigDecimal("500")).version(2L).build();
+        when(repo.findById(1)).thenReturn(Optional.of(claim));
+
+        assertThatThrownBy(() -> service.reject(1, "Not covered", 1L))
+                .isInstanceOf(ConflictException.class)
+                .hasMessageContaining("updated by another admin");
+        verify(repo, never()).save(any());
+        verify(historyRepo, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("startReview rejects a claim when version is missing")
+    void startReview_missingVersion_throwsBadRequest() {
+        Claim claim = Claim.builder().id(1).polId(1).status("Pending")
+                .date(LocalDate.now()).amount(new BigDecimal("500")).version(0L).build();
+        when(repo.findById(1)).thenReturn(Optional.of(claim));
+
+        assertThatThrownBy(() -> service.startReview(1, null))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessageContaining("version is required");
+        verify(repo, never()).save(any());
+        verify(historyRepo, never()).save(any());
+    }
+
+    @Test
     @DisplayName("startReview rejects a claim that is not Pending")
     void startReview_notPending_throwsConflict() {
         Claim claim = Claim.builder().id(1).polId(1).status("Under review")
-                .date(LocalDate.now()).amount(new BigDecimal("500")).build();
+                .date(LocalDate.now()).amount(new BigDecimal("500")).version(1L).build();
         when(repo.findById(1)).thenReturn(Optional.of(claim));
 
-        assertThatThrownBy(() -> service.startReview(1))
+        assertThatThrownBy(() -> service.startReview(1, 1L))
                 .isInstanceOf(ConflictException.class);
         verify(repo, never()).save(any());
         verify(historyRepo, never()).save(any());
@@ -236,10 +295,10 @@ class ClaimServiceTest {
     @DisplayName("approve rejects a claim that is not Under review")
     void approve_notUnderReview_throwsConflict() {
         Claim claim = Claim.builder().id(1).polId(1).status("Pending")
-                .date(LocalDate.now()).amount(new BigDecimal("500")).build();
+                .date(LocalDate.now()).amount(new BigDecimal("500")).version(0L).build();
         when(repo.findById(1)).thenReturn(Optional.of(claim));
 
-        assertThatThrownBy(() -> service.approve(1, new BigDecimal("200")))
+        assertThatThrownBy(() -> service.approve(1, new BigDecimal("200"), 0L))
                 .isInstanceOf(ConflictException.class);
         verify(repo, never()).save(any());
         verify(historyRepo, never()).save(any());
@@ -249,10 +308,10 @@ class ClaimServiceTest {
     @DisplayName("reject rejects a claim that is not Under review")
     void reject_notUnderReview_throwsConflict() {
         Claim claim = Claim.builder().id(1).polId(1).status("Pending")
-                .date(LocalDate.now()).amount(new BigDecimal("500")).build();
+                .date(LocalDate.now()).amount(new BigDecimal("500")).version(0L).build();
         when(repo.findById(1)).thenReturn(Optional.of(claim));
 
-        assertThatThrownBy(() -> service.reject(1, "Not covered"))
+        assertThatThrownBy(() -> service.reject(1, "Not covered", 0L))
                 .isInstanceOf(ConflictException.class);
         verify(repo, never()).save(any());
         verify(historyRepo, never()).save(any());
