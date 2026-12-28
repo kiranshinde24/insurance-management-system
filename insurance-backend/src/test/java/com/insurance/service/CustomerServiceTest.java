@@ -43,7 +43,6 @@ class CustomerServiceTest {
                 .phone("9876543210")
                 .email("jane@example.com")
                 .city("Mumbai")
-                .agentId(3)
                 .build();
     }
 
@@ -90,7 +89,6 @@ class CustomerServiceTest {
                 .phone("1112223333")
                 .email("new@example.com")
                 .city("Pune")
-                .agentId(2)
                 .build();
         when(repo.save(any(Customer.class))).thenAnswer(inv -> {
             Customer c = inv.getArgument(0);
@@ -146,14 +144,4 @@ class CustomerServiceTest {
         verify(repo).search("jane");
     }
 
-    @Test
-    @DisplayName("getByAgentId filters customers by their assigned agent")
-    void getByAgentId_returnsOnlyThatAgentsCustomers() {
-        when(repo.findByAgentId(3)).thenReturn(List.of(sampleCustomer()));
-
-        List<CustomerDTO> result = service.getByAgentId(3);
-
-        assertThat(result).hasSize(1);
-        assertThat(result.get(0).getAgentId()).isEqualTo(3);
-    }
 }

@@ -9,7 +9,6 @@ import java.util.List;
 @Repository
 public interface PolicyRepository extends JpaRepository<Policy, Integer> {
     List<Policy> findByCustId(Integer custId);
-    List<Policy> findByAgentId(Integer agentId);
     List<Policy> findByTypeId(Integer typeId);
     boolean existsByPolno(String polno);
     @Query("SELECT MAX(p.polno) FROM Policy p WHERE p.polno LIKE 'POL-%'")

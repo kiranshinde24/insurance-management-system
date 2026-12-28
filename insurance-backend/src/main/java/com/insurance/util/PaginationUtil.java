@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * Slices an already-filtered/search-matched list into a page. Kept simple (in-memory slicing)
- * because the existing services build DTOs with joined data (customer name, agent name, etc.)
+ * because the existing services build DTOs with joined data such as customer names.
  * that doesn't map cleanly to a single JPQL query — this keeps pagination correct without a
  * risky rewrite of the whole data-access layer.
  */

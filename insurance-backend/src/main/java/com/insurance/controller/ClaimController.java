@@ -111,18 +111,10 @@ public class ClaimController {
         return service.getHistoryForCustomer(id, custId);
     }
 
-    /** Legacy path: attachment (if any) sent as base64 inside the JSON body. */
     @PostMapping(value = "/customer/claims", consumes = "application/json")
     public ResponseEntity<?> customerCreate(@Valid @RequestBody ClaimDTO dto, Authentication auth) {
         Integer custId = (Integer) auth.getCredentials();
         return ResponseEntity.ok(service.create(dto, custId));
     }
 
-    // ========== AGENT ==========
-
-    @GetMapping("/agent/claims")
-    public List<ClaimDTO> agentClaims(Authentication auth) {
-        Integer agentId = (Integer) auth.getCredentials();
-        return service.getByAgentId(agentId);
-    }
 }

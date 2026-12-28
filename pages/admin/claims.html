@@ -21,10 +21,8 @@
     <div class="nav-links">
       <a href="dashboard.html">Dashboard</a>
       <a href="customers.html">Customers</a>
-      <a href="agents.html">Agents</a>
       <a href="policy-types.html">Policy Types</a>
       <a href="policies.html">Policies</a>
-      <a href="payments.html">Payments</a>
       <a href="claims.html" class="active">Claims</a>
     </div>
     <div class="nav-right">
@@ -116,10 +114,6 @@
               <span class="detail-value" id="d-poltype"></span>
             </div>
             <div class="detail-box">
-              <span class="detail-label">Agent</span>
-              <span class="detail-value" id="d-agent"></span>
-            </div>
-            <div class="detail-box">
               <span class="detail-label">Claim Date</span>
               <span class="detail-value" id="d-date"></span>
             </div>
@@ -141,17 +135,8 @@
 
         </div>
 
-        <!-- RIGHT COLUMN: document + approve -->
+        <!-- RIGHT COLUMN: approve -->
         <div class="claim-modal-right">
-
-          <!-- Document -->
-          <div class="detail-section-title">Supporting Document</div>
-          <div id="d-doc-wrap">
-            <p id="d-no-doc" style="font-size:13px;color:#94a3b8">No document uploaded.</p>
-            <button id="d-view-doc-btn" class="btn btn-gray" style="display:none" onclick="openDocViewer()">
-              📎 View Document
-            </button>
-          </div>
 
           <div style="margin-top:20px">
             <!-- Under review: show approve input -->
@@ -204,23 +189,6 @@
     </div>
   </div>
 
-
-  <!-- ===== DOCUMENT VIEWER MODAL ===== -->
-  <div class="overlay" id="doc-viewer-modal" style="display:none" onclick="closeDocViewer(event)">
-    <div class="modal" style="max-width:680px;width:94%">
-
-      <div class="modal-header">
-        <h3 id="doc-viewer-title">Document</h3>
-      </div>
-
-      <div class="modal-body" style="padding:20px" id="doc-viewer-body"></div>
-
-      <div class="modal-footer">
-        <button class="btn btn-gray" onclick="document.getElementById('doc-viewer-modal').style.display='none'">Close</button>
-      </div>
-
-    </div>
-  </div>
 
 
   <div id="toast"></div>

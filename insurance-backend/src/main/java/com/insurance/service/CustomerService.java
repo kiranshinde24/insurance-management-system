@@ -37,10 +37,6 @@ public class CustomerService {
         return toDTO(findById(id));
     }
 
-    public List<CustomerDTO> getByAgentId(Integer agentId) {
-        return repo.findByAgentId(agentId).stream().map(this::toDTO).collect(Collectors.toList());
-    }
-
     /** Admin adds a customer (no login credentials — admin-created customers can't log in yet) */
     @Transactional
     public CustomerDTO create(CustomerDTO dto) {
@@ -51,7 +47,6 @@ public class CustomerService {
                 .phone(dto.getPhone())
                 .email(dto.getEmail())
                 .city(dto.getCity())
-                .agentId(dto.getAgentId())
                 .build();
         Customer saved = repo.save(c);
         log.info("Customer created by admin: id={}", saved.getId());
@@ -87,7 +82,6 @@ public class CustomerService {
                 .phone(c.getPhone())
                 .email(c.getEmail())
                 .city(c.getCity())
-                .agentId(c.getAgentId())
                 .build();
     }
 }

@@ -20,7 +20,6 @@ import java.util.Optional;
 public class AuthService {
 
     private final CustomerRepository customerRepo;
-    private final AgentRepository agentRepo;
     private final JwtUtil jwtUtil;
     private final PasswordEncoder encoder;
     private final RefreshTokenService refreshTokenService;
@@ -30,16 +29,14 @@ public class AuthService {
     private static final Integer ADMIN_ID = 1000;
 
     public AuthService(CustomerRepository customerRepo,
-                       AgentRepository agentRepo,
                        JwtUtil jwtUtil,
                        PasswordEncoder encoder,
                        RefreshTokenService refreshTokenService,
-                       @Value("${ADMIN_USERNAME}") String adminUsername,
-                       @Value("${ADMIN_PASSWORD}") String adminPassword) {
+                       @Value("${ADMIN_USERNAME:}") String adminUsername,
+                       @Value("${ADMIN_PASSWORD:}") String adminPassword) {
         this.adminUsername = adminUsername;
         this.adminPassword = adminPassword;
         this.customerRepo = customerRepo;
-        this.agentRepo = agentRepo;
         this.jwtUtil = jwtUtil;
         this.encoder = encoder;
         this.refreshTokenService = refreshTokenService;
@@ -53,17 +50,7 @@ public class AuthService {
             return buildAuthResponse("admin", ADMIN_ID, "Admin", adminUsername);
         }
 
-        // 2. Check agent
-        Optional<Agent> agentOpt = agentRepo.findByUsername(req.getUsername());
-        if (agentOpt.isPresent()) {
-            Agent agent = agentOpt.get();
-            if (encoder.matches(req.getPassword(), agent.getPassword())) {
-                log.info("Login success: username={}, role=agent, id={}", req.getUsername(), agent.getId());
-                return buildAuthResponse("agent", agent.getId(), agent.getName(), agent.getUsername());
-            }
-        }
-
-        // 3. Check customer
+        // Check customer
         Optional<Customer> custOpt = customerRepo.findByUsername(req.getUsername());
         if (custOpt.isPresent()) {
             Customer customer = custOpt.get();
@@ -82,9 +69,6 @@ public class AuthService {
     public LoginResponse register(RegisterRequest req) {
         // Validate uniqueness
         if (customerRepo.existsByUsername(req.getUsername())) {
-            throw new ConflictException("Username already exists");
-        }
-        if (agentRepo.existsByUsername(req.getUsername())) {
             throw new ConflictException("Username already exists");
         }
         if (req.getPan() != null && !req.getPan().isEmpty() &&
@@ -126,11 +110,6 @@ public class AuthService {
         if ("admin".equals(role)) {
             username = adminUsername;
             name = "Admin";
-        } else if ("agent".equals(role)) {
-            Agent agent = agentRepo.findById(userId)
-                    .orElseThrow(() -> new UnauthorizedException("Account no longer exists, please log in again"));
-            username = agent.getUsername();
-            name = agent.getName();
         } else if ("customer".equals(role)) {
             Customer customer = customerRepo.findById(userId)
                     .orElseThrow(() -> new UnauthorizedException("Account no longer exists, please log in again"));

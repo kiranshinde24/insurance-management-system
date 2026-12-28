@@ -1,13 +1,12 @@
 # Insurance Policy Management System
 
-An end-to-end Insurance Policy Management System built using **Java, Spring Boot, MySQL, HTML, CSS, JavaScript**. The application manages insurance policies, customers, agents, payments, and claims.
+An end-to-end Insurance Claims Management System built using **Java, Spring Boot, MySQL, HTML, CSS, JavaScript**. The application manages policy types, policies, customers, and claims.
 
 ## Key Features
 
 ### 1. Role-Based Management
-- **Admin:** Manage customers, agents, policies, policy types, payments, and claims.
-- **Agent:** Manage assigned customers, create policies, track commissions, and view policy-related claims.
-- **Customer:** Register, manage profile, view policies, make payments, and submit claims.
+- **Admin:** Manage customers, policies, policy types, and claims.
+- **Customer:** Register, manage profile, view policies, and submit claims.
 
 ### 2. Insurance Policy Management
 - Manage different insurance policy types.
@@ -16,7 +15,7 @@ An end-to-end Insurance Policy Management System built using **Java, Spring Boot
 - Track policy details and status.
 
 ### 3. Claims Management
-- Submit insurance claims with supporting attachments.
+- Submit insurance claims with a description.
 - View and manage claim requests.
 - Approve or reject claims.
 - Track claim status and approved amounts.
@@ -118,7 +117,7 @@ Set up the required initial database tables using your database schema. Then run
 insurance-backend/src/main/resources/db-migration.sql
 ```
 
-Configure email credentials through environment variables if email functionality is required. Never commit passwords, app passwords, or JWT secrets.
+No email, scheduler, PDF, or file-upload configuration is required. Never commit passwords or JWT secrets.
 
 ### 3. Run the Spring Boot Backend
 
@@ -164,7 +163,7 @@ mvn test
 - Authentication uses JWT-based security.
 - Passwords are handled using secure password hashing.
 - Protected APIs require authentication.
-- Configure database, JWT, and email credentials through environment variables.
+- Configure database, JWT, CORS, and admin credentials through environment variables.
 - Do not commit production credentials, secrets, or personal customer data.
 
 ## Future Improvements

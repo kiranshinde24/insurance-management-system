@@ -48,6 +48,4 @@ public class Policy {
     @Column(name = "Policy_Type_ID")
     private Integer typeId;
 
-    @Column(name = "Agent_ID")
-    private Integer agentId;
 }

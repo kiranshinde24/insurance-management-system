@@ -12,7 +12,6 @@ public interface CustomerRepository extends JpaRepository<Customer, Integer> {
     Optional<Customer> findByUsername(String username);
     boolean existsByUsername(String username);
     boolean existsByPan(String pan);
-    List<Customer> findByAgentId(Integer agentId);
     @Query("SELECT c FROM Customer c WHERE LOWER(c.name) LIKE LOWER(CONCAT('%',:q,'%')) OR LOWER(c.pan) LIKE LOWER(CONCAT('%',:q,'%')) OR c.phone LIKE CONCAT('%',:q,'%')")
     List<Customer> search(@Param("q") String q);
 }

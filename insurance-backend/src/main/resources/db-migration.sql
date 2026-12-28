@@ -14,7 +14,7 @@ ALTER TABLE Customer
     ADD COLUMN IF NOT EXISTS Agent_ID INT;
 
 -- ===== Agent table additions =====
--- Add username and password for agent login
+-- Retained legacy agent columns; the current application does not expose an agent role.
 ALTER TABLE Agent
     ADD COLUMN IF NOT EXISTS Username VARCHAR(50) UNIQUE,
     ADD COLUMN IF NOT EXISTS Password VARCHAR(255);

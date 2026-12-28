@@ -27,7 +27,6 @@ class PolicyServiceTest {
 
     @Mock private PolicyRepository repo;
     @Mock private CustomerRepository customerRepo;
-    @Mock private AgentRepository agentRepo;
     @Mock private PolicyTypeRepository typeRepo;
     @Mock private PremiumCalculationService premiumCalculationService;
 
@@ -35,7 +34,7 @@ class PolicyServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new PolicyService(repo, customerRepo, agentRepo, typeRepo,
+        service = new PolicyService(repo, customerRepo, typeRepo,
                 premiumCalculationService);
     }
 

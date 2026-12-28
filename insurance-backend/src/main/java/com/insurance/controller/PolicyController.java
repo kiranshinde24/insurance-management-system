@@ -22,7 +22,7 @@ public class PolicyController {
         this.service = service;
     }
 
-    // ========== PREMIUM CALCULATOR (admin + agent, live preview before saving) ==========
+    // ========== PREMIUM CALCULATOR (live preview before saving) ==========
 
     /**
      * POST /api/policy/calculate-premium
@@ -92,26 +92,6 @@ public class PolicyController {
     public ResponseEntity<?> delete(@PathVariable Integer id) {
         service.delete(id);
         return ResponseEntity.ok(Map.of("message", "Policy deleted"));
-    }
-
-    // ========== AGENT ==========
-
-    @GetMapping("/agent/policies")
-    public List<PolicyDTO> agentPolicies(Authentication auth) {
-        Integer agentId = (Integer) auth.getCredentials();
-        return service.getByAgentId(agentId);
-    }
-
-    @PostMapping("/agent/policies")
-    public ResponseEntity<?> agentCreate(@Valid @RequestBody PolicyDTO dto, Authentication auth) {
-        Integer agentId = (Integer) auth.getCredentials();
-        dto.setAgentId(agentId);
-        return ResponseEntity.ok(service.create(dto));
-    }
-
-    @GetMapping("/agent/policies/next-number")
-    public Map<String, String> nextPolno() {
-        return Map.of("polno", service.generatePolno());
     }
 
     // ========== CUSTOMER ==========

@@ -27,10 +27,8 @@
     <div class="nav-links">
       <a href="dashboard.html" class="active">Dashboard</a>
       <a href="customers.html">Customers</a>
-      <a href="agents.html">Agents</a>
       <a href="policy-types.html">Policy Types</a>
       <a href="policies.html">Policies</a>
-      <a href="payments.html">Payments</a>
       <a href="claims.html">Claims</a>
     </div>
 
@@ -68,11 +66,6 @@
         </div>
 
         <!-- Total Collection -->
-        <div class="bstat">
-          <div class="bval" id="totalCollection">₹0</div>
-          <div class="blbl">Total Collected</div>
-        </div>
-
         <!-- Pending Claims -->
         <div class="bstat">
           <div class="bval" id="pendingClaims">0</div>
@@ -96,18 +89,8 @@
       </div>
 
       <div class="stat-card">
-        <h3 id="totalCollectedCard">₹0</h3>
-        <p>Total Collected</p>
-      </div>
-
-      <div class="stat-card">
         <h3 id="totalClaims">0</h3>
         <p>Total Claims</p>
-      </div>
-
-      <div class="stat-card">
-        <h3 id="totalAgents">0</h3>
-        <p>Total Agents</p>
       </div>
 
     </div>
@@ -132,16 +115,6 @@
         </div>
         <div class="chart-body">
           <canvas id="claimsTrendChart"></canvas>
-        </div>
-      </div>
-
-      <div class="card chart-card chart-card-wide">
-        <div class="card-header">
-          <h3>Revenue</h3>
-          <span class="chart-sub">Last 6 months</span>
-        </div>
-        <div class="chart-body">
-          <canvas id="revenueChart"></canvas>
         </div>
       </div>
 

@@ -32,7 +32,6 @@ async function loadTable() {
         <td><b>${p.polno}</b></td>
         <td>${p.customerName || "-"}</td>
         <td>${p.typeName || "-"}</td>
-        <td>${p.agentName || "-"}</td>
         <td>${niceDate(p.start)}</td>
         <td>${niceDate(p.end)}</td>
         <td>₹${p.premium}</td>
@@ -104,7 +103,6 @@ async function openAdd() {
   clearFieldErrors(["f-polno", "f-premium", "f-cust", "f-type", "f-start", "f-end"]);
   await fillDropdown("f-cust",  "/admin/customers",  "id", "name");
   await fillDropdown("f-type",  "/policy-types",     "id", "name");
-  await fillDropdown("f-agent", "/admin/agents",     "id", "name");
   wirePremiumPreviewListeners();
   openModal("modal");
 }
@@ -120,7 +118,6 @@ async function editPolicy(policyId) {
 
   await fillDropdown("f-cust",  "/admin/customers",  "id", "name");
   await fillDropdown("f-type",  "/policy-types",     "id", "name");
-  await fillDropdown("f-agent", "/admin/agents",     "id", "name");
 
   document.getElementById("f-polno").value       = p.polno;
   document.getElementById("f-start").value       = p.start;
@@ -129,7 +126,6 @@ async function editPolicy(policyId) {
   document.getElementById("f-sum-assured").value = p.sumAssured || "";
   document.getElementById("f-cust").value        = p.custId;
   document.getElementById("f-type").value        = p.typeId;
-  document.getElementById("f-agent").value       = p.agentId || "";
   document.getElementById("f-premium-hint").innerText = "Change sum assured, customer, type or dates to recalculate.";
   document.getElementById("f-premium-hint").style.color = "#64748b";
   clearFieldErrors(["f-polno", "f-premium", "f-cust", "f-type", "f-start", "f-end"]);
@@ -170,7 +166,6 @@ async function savePolicy(btn) {
     sumAssured: Number(document.getElementById("f-sum-assured").value) || null,
     custId:     Number(custId),
     typeId:     Number(typeId),
-    agentId:    Number(document.getElementById("f-agent").value) || null
   };
 
   setButtonLoading(btn, true, "Saving...");

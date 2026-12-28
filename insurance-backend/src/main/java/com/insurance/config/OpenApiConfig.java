@@ -24,7 +24,7 @@ public class OpenApiConfig {
         return new OpenAPI()
                 .info(new Info()
                         .title("Insurance Policy Management System API")
-                        .description("REST API for managing customers, agents, policies, claims and payments. "
+                        .description("REST API for managing customers, policies, policy types and claims. "
                                 + "Log in via /api/auth/login to obtain a JWT, then click \"Authorize\" below "
                                 + "and paste the token to call protected endpoints.")
                         .version("1.0.0")

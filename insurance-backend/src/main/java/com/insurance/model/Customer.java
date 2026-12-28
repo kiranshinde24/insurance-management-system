@@ -36,10 +36,6 @@ public class Customer {
     @Column(name = "Address", length = 200)
     private String city;
 
-    // Link to the agent chosen at registration (stored in Address or separate)
-    @Column(name = "Agent_ID")
-    private Integer agentId;
-
     // Username for login (store in Users table, but link here for convenience)
     @Column(name = "Username", length = 50)
     private String username;

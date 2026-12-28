@@ -41,13 +41,6 @@ public class CustomerController {
         return ResponseEntity.ok(service.create(dto));
     }
 
-    /** Agent: get customers assigned to this agent */
-    @GetMapping("/agent/customers")
-    public List<CustomerDTO> getByAgent(Authentication auth) {
-        Integer agentId = (Integer) auth.getCredentials();
-        return service.getByAgentId(agentId);
-    }
-
     /** Customer: get own profile */
     @GetMapping("/customer/profile")
     public ResponseEntity<?> getProfile(Authentication auth) {

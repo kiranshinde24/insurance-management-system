@@ -2,7 +2,6 @@
 // BACKEND API BASE URL — change if your server runs elsewhere
 // ============================================================
 var API = "http://localhost:8080/api";
-var SERVER_ROOT = API.replace(/\/api\/?$/, ""); // e.g. http://localhost:8080 — used for /uploads/... links
 
 // ============================================================
 // AUTH HELPERS
@@ -181,37 +180,6 @@ async function apiDelete(path) {
   var res = await authFetch(path, { method: "DELETE" });
   if (!res) return null;
   return await res.json();
-}
-
-// POST multipart/form-data (file uploads) with JWT token — do NOT set Content-Type,
-// the browser fills in the multipart boundary automatically.
-async function apiPostForm(path, formData) {
-  var res = await authFetch(path, { method: "POST", body: formData });
-  if (!res) return null;
-  return await res.json();
-}
-
-// Download a PDF (or any binary) endpoint that requires the JWT auth header —
-// plain <a href> links can't attach auth headers, so we fetch as a blob and
-// trigger a save-as via a temporary object URL.
-async function apiDownload(path, filename) {
-  var res = await authFetch(path, {});
-  if (!res) return;
-  if (!res.ok) {
-    var err = null;
-    try { err = await res.json(); } catch (e) {}
-    showToast((err && err.error) || "Could not generate the file.", "#dc2626");
-    return;
-  }
-  var blob = await res.blob();
-  var url = window.URL.createObjectURL(blob);
-  var a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  window.URL.revokeObjectURL(url);
 }
 
 // Live premium preview: POST /policy/calculate-premium — returns { premium } or { error }

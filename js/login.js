@@ -9,7 +9,6 @@ if (localStorage.getItem("loggedIn")) {
 function redirectByRole(role) {
   if (role === "admin")         window.location.href = "admin/dashboard.html";
   else if (role === "customer") window.location.href = "customer/dashboard.html";
-  else if (role === "agent")    window.location.href = "agent/dashboard.html";
   else                          window.location.href = "login.html";
 }
 

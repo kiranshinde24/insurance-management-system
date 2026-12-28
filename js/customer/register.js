@@ -6,7 +6,6 @@ if (localStorage.getItem("loggedIn")) {
   if (_u) {
     if (_u.role === "admin")         window.location.href = "dashboard.html";
     else if (_u.role === "customer") window.location.href = "customer/dashboard.html";
-    else if (_u.role === "agent")    window.location.href = "agent/dashboard.html";
   }
 }
 
@@ -39,7 +38,7 @@ async function doRegister(btn) {
   var dob      = document.getElementById("dob").value;
   var pan      = document.getElementById("pan").value.trim().toUpperCase();
 
-  clearFieldErrors(["fullname", "email", "username", "password", "confirm-password", "dob", "agent"]);
+  clearFieldErrors(["fullname", "email", "username", "password", "confirm-password", "dob"]);
 
   var missing = false;
   if (!fullname) { markFieldError("fullname", "Required."); missing = true; }

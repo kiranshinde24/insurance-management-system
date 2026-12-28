@@ -3,10 +3,8 @@ package com.insurance.service;
 import com.insurance.dto.AuthDTO.*;
 import com.insurance.exception.ConflictException;
 import com.insurance.exception.UnauthorizedException;
-import com.insurance.model.Agent;
 import com.insurance.model.Customer;
 import com.insurance.model.RefreshToken;
-import com.insurance.repository.AgentRepository;
 import com.insurance.repository.CustomerRepository;
 import com.insurance.security.JwtUtil;
 import org.junit.jupiter.api.BeforeEach;
@@ -29,7 +27,6 @@ import static org.mockito.Mockito.*;
 class AuthServiceTest {
 
     @Mock private CustomerRepository customerRepo;
-    @Mock private AgentRepository agentRepo;
     @Mock private JwtUtil jwtUtil;
     @Mock private PasswordEncoder encoder;
     @Mock private RefreshTokenService refreshTokenService;
@@ -38,7 +35,7 @@ class AuthServiceTest {
 
     @BeforeEach
     void setUp() {
-        authService = new AuthService(customerRepo, agentRepo, jwtUtil, encoder, refreshTokenService,
+        authService = new AuthService(customerRepo, jwtUtil, encoder, refreshTokenService,
                 "admin", "test-only-password");
     }
 
@@ -66,7 +63,7 @@ class AuthServiceTest {
         assertThat(response.getId()).isEqualTo(1000);
         assertThat(response.getToken()).isEqualTo("jwt-token");
         assertThat(response.getRefreshToken()).isEqualTo("refresh-token-value");
-        verifyNoInteractions(agentRepo, customerRepo);
+        verifyNoInteractions(customerRepo);
     }
 
     @Test
@@ -82,28 +79,10 @@ class AuthServiceTest {
     }
 
     @Test
-    @DisplayName("Logs in an agent with a matching username/password")
-    void login_agent_returnsAgentResponse() {
-        LoginRequest req = new LoginRequest("agent1", "password");
-        Agent agent = Agent.builder().id(5).name("Agent Smith").username("agent1").password("hashed").build();
-        when(agentRepo.findByUsername("agent1")).thenReturn(Optional.of(agent));
-        when(encoder.matches("password", "hashed")).thenReturn(true);
-        when(refreshTokenService.create(5, "agent")).thenReturn(sampleRefreshToken(5, "agent"));
-        when(jwtUtil.generateToken("agent1", "agent", 5)).thenReturn("jwt-token");
-
-        LoginResponse response = authService.login(req);
-
-        assertThat(response.getRole()).isEqualTo("agent");
-        assertThat(response.getId()).isEqualTo(5);
-        assertThat(response.getName()).isEqualTo("Agent Smith");
-    }
-
-    @Test
     @DisplayName("Logs in a customer with a matching username/password")
     void login_customer_returnsCustomerResponse() {
         LoginRequest req = new LoginRequest("cust1", "password");
         Customer customer = Customer.builder().id(7).name("Jane Doe").username("cust1").password("hashed").build();
-        when(agentRepo.findByUsername("cust1")).thenReturn(Optional.empty());
         when(customerRepo.findByUsername("cust1")).thenReturn(Optional.of(customer));
         when(encoder.matches("password", "hashed")).thenReturn(true);
         when(refreshTokenService.create(7, "customer")).thenReturn(sampleRefreshToken(7, "customer"));
@@ -119,7 +98,6 @@ class AuthServiceTest {
     @DisplayName("Rejects login when the username doesn't match anyone")
     void login_unknownUsername_throwsUnauthorized() {
         LoginRequest req = new LoginRequest("ghost", "whatever");
-        when(agentRepo.findByUsername("ghost")).thenReturn(Optional.empty());
         when(customerRepo.findByUsername("ghost")).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> authService.login(req))
@@ -132,7 +110,6 @@ class AuthServiceTest {
     void login_wrongPassword_throwsUnauthorized() {
         LoginRequest req = new LoginRequest("cust1", "wrong");
         Customer customer = Customer.builder().id(7).name("Jane Doe").username("cust1").password("hashed").build();
-        when(agentRepo.findByUsername("cust1")).thenReturn(Optional.empty());
         when(customerRepo.findByUsername("cust1")).thenReturn(Optional.of(customer));
         when(encoder.matches("wrong", "hashed")).thenReturn(false);
 
@@ -154,7 +131,6 @@ class AuthServiceTest {
         req.setPan("ABCDE1234F");
 
         when(customerRepo.existsByUsername("newuser")).thenReturn(false);
-        when(agentRepo.existsByUsername("newuser")).thenReturn(false);
         when(customerRepo.existsByPan("ABCDE1234F")).thenReturn(false);
         when(encoder.encode("secret1")).thenReturn("hashed-secret");
         when(customerRepo.save(any(Customer.class))).thenAnswer(inv -> {
@@ -190,27 +166,12 @@ class AuthServiceTest {
     }
 
     @Test
-    @DisplayName("Rejects registration when the username is already used by an agent")
-    void register_usernameTakenByAgent_throwsConflict() {
-        RegisterRequest req = new RegisterRequest();
-        req.setUsername("agentname");
-        when(customerRepo.existsByUsername("agentname")).thenReturn(false);
-        when(agentRepo.existsByUsername("agentname")).thenReturn(true);
-
-        assertThatThrownBy(() -> authService.register(req))
-                .isInstanceOf(ConflictException.class);
-
-        verify(customerRepo, never()).save(any());
-    }
-
-    @Test
     @DisplayName("Rejects registration when the PAN is already registered")
     void register_panAlreadyRegistered_throwsConflict() {
         RegisterRequest req = new RegisterRequest();
         req.setUsername("newuser2");
         req.setPan("abcde1234f");
         when(customerRepo.existsByUsername("newuser2")).thenReturn(false);
-        when(agentRepo.existsByUsername("newuser2")).thenReturn(false);
         when(customerRepo.existsByPan("ABCDE1234F")).thenReturn(true);
 
         assertThatThrownBy(() -> authService.register(req))

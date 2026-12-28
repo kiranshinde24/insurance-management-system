@@ -40,6 +40,4 @@ public class PolicyDTO {
     private Integer typeId;
 
     private String typeName;
-    private Integer agentId;
-    private String agentName;
 }

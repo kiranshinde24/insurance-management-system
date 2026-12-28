@@ -89,21 +89,9 @@ async function openClaimModal(claimId) {
   document.getElementById("d-customer").innerText    = c.customerName  || "-";
   document.getElementById("d-polno").innerText       = c.policyNumber  || "-";
   document.getElementById("d-poltype").innerText     = c.policyType    || "-";
-  document.getElementById("d-agent").innerText       = c.agentName     || "-";
   document.getElementById("d-date").innerText        = niceDate(c.date);
   document.getElementById("d-amount").innerText      = "₹" + c.amount;
   document.getElementById("d-description").innerText = c.description   || "-";
-
-  var noDocEl    = document.getElementById("d-no-doc");
-  var viewDocBtn = document.getElementById("d-view-doc-btn");
-
-  if (c.attachmentUrl || c.attachment) {
-    noDocEl.style.display    = "none";
-    viewDocBtn.style.display = "inline-flex";
-  } else {
-    noDocEl.style.display    = "block";
-    viewDocBtn.style.display = "none";
-  }
 
   var isApproved = c.status === "Approved";
   var isRejected = c.status === "Rejected";
@@ -172,41 +160,6 @@ async function loadClaimHistory(claimId) {
     }
     listEl.appendChild(item);
   });
-}
-
-// Real-file claims come back with an attachmentUrl (served from /uploads/...);
-// legacy base64 claims still have the raw data URL in `attachment`.
-function openDocViewer() {
-  if (!openClaim) return;
-  var body = document.getElementById("doc-viewer-body");
-  document.getElementById("doc-viewer-title").innerText = "Supporting Document";
-
-  if (openClaim.attachmentUrl) {
-    var fullUrl = SERVER_ROOT + openClaim.attachmentUrl;
-    if (/\.(png|jpe?g|gif|webp)$/i.test(openClaim.attachmentUrl)) {
-      body.innerHTML = "<img src='" + fullUrl + "' style='max-width:100%;border-radius:8px'>";
-    } else {
-      body.innerHTML = "<iframe src='" + fullUrl + "' style='width:100%;height:60vh;border:none'></iframe>" +
-        "<p style='margin-top:10px'><a href='" + fullUrl + "' target='_blank' rel='noopener'>Open in new tab ↗</a></p>";
-    }
-  } else if (openClaim.attachment) {
-    var type = openClaim.attachmentType || "";
-    if (type.indexOf("image") === 0) {
-      body.innerHTML = "<img src='" + openClaim.attachment + "' style='max-width:100%;border-radius:8px'>";
-    } else {
-      body.innerHTML = "<iframe src='" + openClaim.attachment + "' style='width:100%;height:60vh;border:none'></iframe>";
-    }
-  } else {
-    body.innerHTML = "<p style='color:#94a3b8'>No document available.</p>";
-  }
-
-  document.getElementById("doc-viewer-modal").style.display = "flex";
-}
-
-function closeDocViewer(event) {
-  if (event.target === document.getElementById("doc-viewer-modal")) {
-    document.getElementById("doc-viewer-modal").style.display = "none";
-  }
 }
 
 async function saveApproved(btn) {

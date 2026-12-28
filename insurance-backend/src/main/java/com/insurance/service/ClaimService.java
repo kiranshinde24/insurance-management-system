@@ -24,20 +24,17 @@ public class ClaimService {
     private final ClaimRepository repo;
     private final PolicyRepository policyRepo;
     private final CustomerRepository customerRepo;
-    private final AgentRepository agentRepo;
     private final PolicyTypeRepository typeRepo;
     private final ClaimStatusHistoryRepository historyRepo;
 
     public ClaimService(ClaimRepository repo,
                         PolicyRepository policyRepo,
                         CustomerRepository customerRepo,
-                        AgentRepository agentRepo,
                         PolicyTypeRepository typeRepo,
                         ClaimStatusHistoryRepository historyRepo) {
         this.repo = repo;
         this.policyRepo = policyRepo;
         this.customerRepo = customerRepo;
-        this.agentRepo = agentRepo;
         this.typeRepo = typeRepo;
         this.historyRepo = historyRepo;
     }
@@ -52,13 +49,6 @@ public class ClaimService {
 
     public List<ClaimDTO> getByCustomerId(Integer custId) {
         List<Integer> policyIds = policyRepo.findByCustId(custId).stream()
-                .map(Policy::getId).collect(Collectors.toList());
-        if (policyIds.isEmpty()) return List.of();
-        return repo.findByPolIdIn(policyIds).stream().map(this::toDTO).collect(Collectors.toList());
-    }
-
-    public List<ClaimDTO> getByAgentId(Integer agentId) {
-        List<Integer> policyIds = policyRepo.findByAgentId(agentId).stream()
                 .map(Policy::getId).collect(Collectors.toList());
         if (policyIds.isEmpty()) return List.of();
         return repo.findByPolIdIn(policyIds).stream().map(this::toDTO).collect(Collectors.toList());
@@ -109,7 +99,6 @@ public class ClaimService {
                 .status("Pending")
                 .description(dto.getDescription())
                 .polId(dto.getPolId())
-                .attachment(buildAttachment(dto))
                 .build();
 
         Claim saved = repo.save(claim);
@@ -197,27 +186,13 @@ public class ClaimService {
                 .orElseThrow(() -> new ResourceNotFoundException("Claim not found"));
     }
 
-    private String buildAttachment(ClaimDTO dto) {
-        if (dto.getAttachment() == null || dto.getAttachment().isBlank()) return null;
-        return dto.getAttachmentName() + "|" + dto.getAttachmentType() + "|" + dto.getAttachment();
-    }
-
     private ClaimDTO toDTO(Claim c) {
         Policy policy = policyRepo.findById(c.getPolId()).orElse(null);
         String policyNumber = policy != null ? policy.getPolno() : "-";
         String customerName = policy != null ?
                 customerRepo.findById(policy.getCustId()).map(Customer::getName).orElse("-") : "-";
-        String agentName = policy != null && policy.getAgentId() != null ?
-                agentRepo.findById(policy.getAgentId()).map(Agent::getName).orElse("-") : "-";
         String typeName = policy != null && policy.getTypeId() != null ?
                 typeRepo.findById(policy.getTypeId()).map(PolicyType::getName).orElse("-") : "-";
-
-        String attName = null, attType = null, attData = null;
-        String raw = c.getAttachment();
-        if (raw != null && raw.contains("|")) {
-            String[] parts = raw.split("\\|", 3);
-            if (parts.length == 3) { attName = parts[0]; attType = parts[1]; attData = parts[2]; }
-        }
 
         return ClaimDTO.builder()
                 .id(c.getId())
@@ -226,13 +201,9 @@ public class ClaimService {
                 .approvedAmount(c.getApprovedAmount())
                 .status(c.getStatus())
                 .description(c.getDescription())
-                .attachment(attData)
-                .attachmentName(attName)
-                .attachmentType(attType)
                 .polId(c.getPolId())
                 .policyNumber(policyNumber)
                 .customerName(customerName)
-                .agentName(agentName)
                 .policyType(typeName)
                 .version(c.getVersion())
                 .build();

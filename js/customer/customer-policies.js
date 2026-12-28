@@ -22,7 +22,6 @@ async function loadTable() {
       "<td>" + niceDate(p.start) + "</td>" +
       "<td>" + niceDate(p.end) + "</td>" +
       "<td>" + badge(p.status) + "</td>" +
-      "<td>" + (p.agentName || "-") + "</td>" +
       "</tr>";
   });
 

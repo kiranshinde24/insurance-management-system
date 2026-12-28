@@ -3,8 +3,7 @@ requireRole("admin");
 
 async function loadDashboard() {
   showStatsSkeleton([
-    "totalCustomers", "totalPolicies", "totalClaims", "totalAgents",
-    "totalCollection", "totalCollectedCard", "activePolicies", "pendingClaims"
+    "totalCustomers", "totalPolicies", "totalClaims", "activePolicies", "pendingClaims"
   ]);
   showTableSkeleton("recentPolicies", 4);
 
@@ -15,9 +14,6 @@ async function loadDashboard() {
   document.getElementById("totalCustomers").innerText  = data.totalCustomers  || 0;
   document.getElementById("totalPolicies").innerText   = data.totalPolicies   || 0;
   document.getElementById("totalClaims").innerText     = data.totalClaims     || 0;
-  document.getElementById("totalAgents").innerText     = data.totalAgents     || 0;
-  document.getElementById("totalCollection").innerText    = "₹" + (data.totalCollection || 0);
-  document.getElementById("totalCollectedCard").innerText = "₹" + (data.totalCollection || 0);
   document.getElementById("activePolicies").innerText  = data.activePolicies  || 0;
   document.getElementById("pendingClaims").innerText   = data.pendingClaims   || 0;
 
@@ -64,7 +60,6 @@ function renderCharts(data) {
 
   var policiesSoldTrend = data.policiesSoldTrend || [];
   var claimsTrend = data.claimsTrend || [];
-  var revenueTrend = data.revenueTrend || [];
 
   var labels = policiesSoldTrend.map(function (p) { return p.label; });
 
@@ -95,20 +90,6 @@ function renderCharts(data) {
     }]
   }, theme);
 
-  // --- Revenue (area line) ---
-  drawChart("revenueChart", "line", {
-    labels: revenueTrend.map(function (p) { return p.label; }),
-    datasets: [{
-      label: "Revenue Collected (₹)",
-      data: revenueTrend.map(function (p) { return p.amount; }),
-      borderColor: "#16a34a",
-      backgroundColor: "rgba(22,163,74,0.12)",
-      tension: 0.35,
-      fill: true,
-      pointRadius: 4,
-      pointBackgroundColor: "#16a34a"
-    }]
-  }, theme, true);
 }
 
 function drawChart(canvasId, type, chartData, theme, isCurrency) {

@@ -501,11 +501,11 @@ body.dark .stat-card h3 {
 
 /* ============================================================
    DARK MODE — full coverage
-   The page-specific CSS files (agents.css, customers.css, payments.css,
+   The page-specific CSS files (customers.css,
    policies.css, policy-types.css, dashboard.css) style modals, filter
    bars, summary boxes, and page headers using their own light-only
    colors. These rules make every one of those dark-aware from a single
-   place, so every admin/agent/customer page picks it up automatically.
+   place, so every remaining page picks it up automatically.
    ============================================================ */
 
 /* Page headers (title + subtitle) */
@@ -519,7 +519,7 @@ body.dark .page-header p {
   color: #94a3b8;
 }
 
-/* Modals (used by agents/customers/payments/policies/policy-types/claims) */
+/* Modals (used by customers/policies/policy-types/claims) */
 body.dark .modal {
   background: #1e293b;
   border: 1px solid #334155;
@@ -563,7 +563,7 @@ body.dark .field textarea:focus {
   border-color: #3b82f6;
 }
 
-/* Filter/search bars (customers, payments, policies, claims) */
+/* Filter/search bars (customers, policies, claims) */
 body.dark .bar {
   background: #162032;
   border-color: #334155;
@@ -580,7 +580,7 @@ body.dark .bar input::placeholder {
   color: #64748b;
 }
 
-/* Summary boxes (payments, claims) */
+/* Summary boxes (claims) */
 body.dark .sum-box {
   background: #1e293b;
   border-color: #334155;
@@ -779,7 +779,7 @@ body.dark .btn-theme-toggle {
     font-size: 24px;
   }
 
-  /* Shared 2-column form grids used in agents/claims/customers/payments/policies modals */
+  /* Shared 2-column form grids used in claims/customers/policies modals */
   .form-row {
     grid-template-columns: 1fr !important;
   }

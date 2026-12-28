@@ -67,27 +67,18 @@ async function loadTable() {
     var desc = c.description || "-";
     if (desc.length > 60) desc = desc.substring(0, 60) + "...";
 
-    var docCol = "-";
-    if (c.attachmentUrl) {
-      docCol = "<a href='" + SERVER_ROOT + c.attachmentUrl + "' target='_blank' rel='noopener'>📎 View</a>";
-    } else if (c.attachment) {
-      docCol = "<a href='" + c.attachment + "' download='" + (c.attachmentName || "attachment") + "'>📎 View</a>";
-    }
-
     html += "<tr>" +
       "<td>" + niceDate(c.date) + "</td>" +
       "<td><b>" + (c.policyNumber || "-") + "</b></td>" +
-      "<td>" + (c.agentName || "-") + "</td>" +
       "<td>₹" + c.amount + "</td>" +
       "<td>" + approvedCol + "</td>" +
       "<td>" + desc + "</td>" +
       "<td>" + badge(c.status) + "</td>" +
-      "<td>" + docCol + "</td>" +
       "<td><button class='btn btn-sm btn-gray' onclick='openHistoryModal(" + c.id + ")'>Timeline</button></td>" +
       "</tr>";
   });
 
-  if (!html) html = "<tr><td colspan='9' class='empty-state-cell'><div class='empty-state'><i class='fa-solid fa-file-circle-exclamation'></i><span>No claims found</span></div></td></tr>";
+  if (!html) html = "<tr><td colspan='7' class='empty-state-cell'><div class='empty-state'><i class='fa-solid fa-file-circle-exclamation'></i><span>No claims found</span></div></td></tr>";
   document.getElementById("tbody").innerHTML = html;
 }
 

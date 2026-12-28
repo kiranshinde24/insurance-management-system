@@ -26,9 +26,4 @@ public class DashboardController {
         return ResponseEntity.ok(service.getCustomerDashboard(custId));
     }
 
-    @GetMapping("/agent/dashboard")
-    public ResponseEntity<?> agentDashboard(Authentication auth) {
-        Integer agentId = (Integer) auth.getCredentials();
-        return ResponseEntity.ok(service.getAgentDashboard(agentId));
-    }
 }

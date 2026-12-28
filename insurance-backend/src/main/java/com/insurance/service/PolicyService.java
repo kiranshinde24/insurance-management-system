@@ -21,18 +21,15 @@ public class PolicyService {
 
     private final PolicyRepository repo;
     private final CustomerRepository customerRepo;
-    private final AgentRepository agentRepo;
     private final PolicyTypeRepository typeRepo;
     private final PremiumCalculationService premiumCalculationService;
 
     public PolicyService(PolicyRepository repo,
                          CustomerRepository customerRepo,
-                         AgentRepository agentRepo,
                          PolicyTypeRepository typeRepo,
                          PremiumCalculationService premiumCalculationService) {
         this.repo = repo;
         this.customerRepo = customerRepo;
-        this.agentRepo = agentRepo;
         this.typeRepo = typeRepo;
         this.premiumCalculationService = premiumCalculationService;
     }
@@ -44,10 +41,6 @@ public class PolicyService {
 
     public List<PolicyDTO> getByCustomerId(Integer custId) {
         return repo.findByCustId(custId).stream().map(this::toDTO).collect(Collectors.toList());
-    }
-
-    public List<PolicyDTO> getByAgentId(Integer agentId) {
-        return repo.findByAgentId(agentId).stream().map(this::toDTO).collect(Collectors.toList());
     }
 
     public PolicyDTO getById(Integer id) {
@@ -70,7 +63,6 @@ public class PolicyService {
                 .sumAssured(dto.getSumAssured())
                 .custId(dto.getCustId())
                 .typeId(dto.getTypeId())
-                .agentId(dto.getAgentId())
                 .build();
         Policy saved = repo.save(policy);
         log.info("Policy created: id={}, polno={}, custId={}, premium={}",
@@ -93,7 +85,6 @@ public class PolicyService {
         policy.setPremium(resolvePremium(dto, start, end));
         policy.setCustId(dto.getCustId());
         policy.setTypeId(dto.getTypeId());
-        policy.setAgentId(dto.getAgentId());
         // Recalculate status based on end date
         policy.setStatus(computeStatus(policy.getEnd()));
         Policy saved = repo.save(policy);
@@ -170,9 +161,6 @@ public class PolicyService {
                 .map(Customer::getName).orElse("-");
         String typeName = p.getTypeId() != null ?
                 typeRepo.findById(p.getTypeId()).map(PolicyType::getName).orElse("-") : "-";
-        String agentName = p.getAgentId() != null ?
-                agentRepo.findById(p.getAgentId()).map(Agent::getName).orElse("-") : "-";
-
         // Compute runtime status based on end date
         String status = p.getEnd() != null ? computeStatus(p.getEnd()) : "Active";
 
@@ -188,8 +176,6 @@ public class PolicyService {
                 .customerName(customerName)
                 .typeId(p.getTypeId())
                 .typeName(typeName)
-                .agentId(p.getAgentId())
-                .agentName(agentName)
                 .build();
     }
 }

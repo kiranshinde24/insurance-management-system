@@ -14,15 +14,12 @@ public class DashboardDTO {
         private long totalCustomers;
         private long totalPolicies;
         private long totalClaims;
-        private long totalAgents;
-        private BigDecimal totalCollection;
         private long activePolicies;
         private long pendingClaims;
         private List<PolicyDTO> recentPolicies;
 
         // Chart data — trailing 6 months, oldest first
         private List<MonthPoint> policiesSoldTrend;
-        private List<MonthPoint> revenueTrend;
         private List<MonthPoint> claimsTrend;
     }
 
@@ -34,7 +31,7 @@ public class DashboardDTO {
     public static class MonthPoint {
         private String label;   // e.g. "Jan 2026"
         private long count;     // e.g. policies sold / claims filed that month
-        private BigDecimal amount; // e.g. revenue collected that month
+        private BigDecimal amount; // optional numeric value for future chart metrics
     }
 
     @Data
@@ -46,23 +43,6 @@ public class DashboardDTO {
         private long activePolicies;
         private long pendingClaims;
         private long pastClaims;
-        private long agentCount;
-        private BigDecimal totalPayments;
-        private String lastPayment;
-        private List<PolicyDTO> recentPolicies;
-    }
-
-    @Data
-    @NoArgsConstructor
-    @AllArgsConstructor
-    @Builder
-    public static class AgentDashboard {
-        private long customerCount;
-        private long policyCount;
-        private BigDecimal commissionTotal;
-        private long activePolicies;
-        private long pendingClaims;
-        private long policiesWithPayments;
         private List<PolicyDTO> recentPolicies;
     }
 }

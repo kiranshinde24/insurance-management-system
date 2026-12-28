@@ -36,8 +36,7 @@ class AuthControllerIntegrationTest {
                 "phone", "9876543210",
                 "city", "Mumbai",
                 "dob", "1995-06-15",
-                "pan", "",
-                "agentId", 1
+                "pan", ""
         );
     }
 

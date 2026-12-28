@@ -21,7 +21,6 @@
     <div class="nav-links">
       <a href="dashboard.html" class="active">Dashboard</a>
       <a href="my-policies.html">My Policies</a>
-      <a href="my-payments.html">My Payments</a>
       <a href="my-claims.html">My Claims</a>
       <a href="profile.html">Profile</a>
     </div>
@@ -39,16 +38,12 @@
     <div class="banner">
       <div class="banner-text">
         <h2>Welcome back, <span id="welcome-name">Customer</span></h2>
-        <p>Manage your policies, payments, and claim requests from one place.</p>
+        <p>Manage your policies and claim requests from one place.</p>
       </div>
       <div class="banner-stats">
         <div class="bstat">
           <div class="bval" id="totalPolicies">0</div>
           <div class="blbl">My Policies</div>
-        </div>
-        <div class="bstat">
-          <div class="bval" id="totalPayments">₹0</div>
-          <div class="blbl">Total Paid</div>
         </div>
         <div class="bstat">
           <div class="bval" id="pendingClaims">0</div>
@@ -66,14 +61,6 @@
         <h3 id="pastClaims">0</h3>
         <p>Total Claims</p>
       </div>
-      <div class="stat-card">
-        <h3 id="lastPayment">-</h3>
-        <p>Recent Payment</p>
-      </div>
-      <div class="stat-card">
-        <h3 id="agentCount">0</h3>
-        <p>Assigned Agents</p>
-      </div>
     </div>
 
     <div class="card">
@@ -87,8 +74,6 @@
               <th>Policy No</th>
               <th>Type</th>
               <th>Premium</th>
-              <th>Agent Name</th>
-              <th>Agent Phone</th>
               <th>Status</th>
             </tr>
           </thead>

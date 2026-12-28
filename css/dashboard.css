@@ -147,7 +147,6 @@
   margin-bottom: 26px;
 }
 
-/* Revenue chart spans the full row below the other two */
 .chart-card-wide {
   grid-column: 1 / -1;
 }

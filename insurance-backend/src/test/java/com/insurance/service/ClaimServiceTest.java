@@ -35,7 +35,6 @@ class ClaimServiceTest {
     @Mock private ClaimRepository repo;
     @Mock private PolicyRepository policyRepo;
     @Mock private CustomerRepository customerRepo;
-    @Mock private AgentRepository agentRepo;
     @Mock private PolicyTypeRepository typeRepo;
     @Mock private ClaimStatusHistoryRepository historyRepo;
 
@@ -43,11 +42,11 @@ class ClaimServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new ClaimService(repo, policyRepo, customerRepo, agentRepo, typeRepo, historyRepo);
+        service = new ClaimService(repo, policyRepo, customerRepo, typeRepo, historyRepo);
     }
 
     private Policy samplePolicy() {
-        return Policy.builder().id(1).polno("POL-001").custId(5).typeId(null).agentId(null)
+        return Policy.builder().id(1).polno("POL-001").custId(5).typeId(null)
                 .start(LocalDate.now()).end(LocalDate.now().plusYears(1))
                 .premium(new BigDecimal("100.00")).status("Active").build();
     }
@@ -89,12 +88,11 @@ class ClaimServiceTest {
     }
 
     @Test
-    @DisplayName("create saves a legacy base64 claim with status Pending")
-    void create_legacyAttachment_savesWithPendingStatus() {
+    @DisplayName("create saves a claim with status Pending")
+    void create_claim_savesWithPendingStatus() {
         ClaimDTO dto = ClaimDTO.builder()
                 .polId(1).amount(new BigDecimal("500")).date(LocalDate.now().toString())
-                .description("Broken arm").attachment("base64data")
-                .attachmentName("photo.png").attachmentType("image/png")
+                .description("Broken arm")
                 .build();
         when(policyRepo.findById(1)).thenReturn(Optional.of(samplePolicy()));
         when(customerRepo.findById(5)).thenReturn(Optional.of(Customer.builder().id(5).name("Jane").build()));
@@ -107,8 +105,7 @@ class ClaimServiceTest {
         ClaimDTO saved = service.create(dto,5);
 
         assertThat(saved.getStatus()).isEqualTo("Pending");
-        verify(repo).save(argThat(c -> "Pending".equals(c.getStatus())
-                && "photo.png|image/png|base64data".equals(c.getAttachment())));
+        verify(repo).save(argThat(c -> "Pending".equals(c.getStatus())));
         verify(historyRepo).save(argThat(h -> h.getClaimId().equals(1)
                 && "Pending".equals(h.getStatus())
                 && "customer:5".equals(h.getChangedBy())));

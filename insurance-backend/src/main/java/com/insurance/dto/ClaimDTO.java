@@ -25,17 +25,11 @@ public class ClaimDTO {
     @Size(max = 1000, message = "Description must be at most 1000 characters")
     private String description;
 
-    private String attachment;    // base64 encoded file
-    private String attachmentName;
-    private String attachmentType;
-    private String attachmentUrl;   // set when the file is stored on disk instead of as base64
-
     @NotNull(message = "Policy is required")
     private Integer polId;
 
     private String policyNumber;
     private String customerName;
-    private String agentName;
     private String policyType;
     private Long version;
 }

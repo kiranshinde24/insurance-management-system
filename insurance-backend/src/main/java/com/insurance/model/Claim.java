@@ -33,10 +33,6 @@ public class Claim {
     @Column(name = "Description", length = 500)
     private String description;
 
-    // Attachment stored as Base64 string (filename|mimetype|base64data)
-    @Column(name = "Attachment", columnDefinition = "LONGTEXT")
-    private String attachment;
-
     @Column(name = "Policy_ID")
     private Integer polId;
 

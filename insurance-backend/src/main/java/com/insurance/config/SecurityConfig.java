@@ -48,13 +48,10 @@ public class SecurityConfig {
                 .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
                 // Admin only
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
-                // Agent only
-                .requestMatchers("/api/agent/**").hasRole("AGENT")
                 // Customer only
                 .requestMatchers("/api/customer/**").hasRole("CUSTOMER")
                 // Shared read endpoints
                 .requestMatchers("/api/policy-types/**").authenticated()
-                .requestMatchers("/api/agents/list").permitAll()
                 .anyRequest().authenticated()
             )
             .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);

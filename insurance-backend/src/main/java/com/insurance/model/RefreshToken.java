@@ -26,7 +26,7 @@ public class RefreshToken {
     @Column(name = "Token", nullable = false, unique = true, length = 255)
     private String token;
 
-    // Same convention as the "userId" claim in the access token: admin=1000, else Customer_ID / Agent_ID
+    // Same convention as the "userId" claim in the access token: admin=1000, else Customer_ID
     @Column(name = "User_ID", nullable = false)
     private Integer userId;
 
