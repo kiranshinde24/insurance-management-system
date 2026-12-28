@@ -1,6 +1,7 @@
 package com.insurance.controller;
 
 import com.insurance.dto.PolicyDTO;
+import com.insurance.dto.PremiumBreakdown;
 import com.insurance.service.PolicyService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -46,8 +47,8 @@ public class PolicyController {
             throw new com.insurance.exception.BadRequestException(
                     "Invalid request body: expected sumAssured, typeId, custId, start and end (yyyy-MM-dd)");
         }
-        BigDecimal premium = service.calculatePremium(sumAssured, typeId, custId, start, end);
-        return ResponseEntity.ok(Map.of("premium", premium));
+        PremiumBreakdown breakdown = service.calculatePremiumBreakdown(sumAssured, typeId, custId, start, end);
+        return ResponseEntity.ok(breakdown);
     }
 
     // ========== ADMIN ==========

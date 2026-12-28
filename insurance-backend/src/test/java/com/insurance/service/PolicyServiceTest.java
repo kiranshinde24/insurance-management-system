@@ -1,6 +1,7 @@
 package com.insurance.service;
 
 import com.insurance.dto.PolicyDTO;
+import com.insurance.dto.PremiumBreakdown;
 import com.insurance.exception.BadRequestException;
 import com.insurance.exception.ForbiddenException;
 import com.insurance.exception.ResourceNotFoundException;
@@ -60,8 +61,16 @@ class PolicyServiceTest {
 
         when(customerRepo.findById(1)).thenReturn(Optional.of(sampleCustomer()));
         when(typeRepo.findById(2)).thenReturn(Optional.of(sampleType()));
-        when(premiumCalculationService.calculate(eq(new BigDecimal("100000")), any(), any(), any(), any()))
-                .thenReturn(new BigDecimal("123.45"));
+        when(premiumCalculationService.calculateBreakdown(
+                eq(new BigDecimal("100000")), any(), any(), any(), any()))
+                .thenReturn(PremiumBreakdown.builder()
+                        .sumAssured(new BigDecimal("100000"))
+                        .baseRate(new BigDecimal("1.00"))
+                        .ageFactor(new BigDecimal("1.00"))
+                        .riskFactor(new BigDecimal("1.00"))
+                        .termYears(new BigDecimal("1.000000"))
+                        .premium(new BigDecimal("123.45"))
+                        .build());
         when(repo.findMaxPolno()).thenReturn(null);
         when(repo.save(any(Policy.class))).thenAnswer(inv -> {
             Policy p = inv.getArgument(0);

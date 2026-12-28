@@ -1,6 +1,7 @@
 package com.insurance.service;
 
 import com.insurance.exception.BadRequestException;
+import com.insurance.dto.PremiumBreakdown;
 import com.insurance.model.PolicyType;
 import org.springframework.stereotype.Service;
 
@@ -24,6 +25,12 @@ public class PremiumCalculationService {
 
     public BigDecimal calculate(BigDecimal sumAssured, PolicyType type, LocalDate customerDob,
                                  LocalDate start, LocalDate end) {
+        return calculateBreakdown(sumAssured, type, customerDob, start, end).getPremium();
+    }
+
+    public PremiumBreakdown calculateBreakdown(BigDecimal sumAssured, PolicyType type,
+                                               LocalDate customerDob, LocalDate start,
+                                               LocalDate end) {
         if (sumAssured == null || sumAssured.compareTo(BigDecimal.ZERO) <= 0) {
             throw new BadRequestException("Sum assured must be greater than zero to calculate premium");
         }
@@ -45,7 +52,16 @@ public class PremiumCalculationService {
                 .multiply(ageFactor)
                 .multiply(riskFactor);
 
-        return perYearPremium.multiply(termYears).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal premium = perYearPremium.multiply(termYears).setScale(2, RoundingMode.HALF_UP);
+
+        return PremiumBreakdown.builder()
+                .sumAssured(sumAssured)
+                .baseRate(baseRate)
+                .ageFactor(ageFactor)
+                .riskFactor(riskFactor)
+                .termYears(termYears)
+                .premium(premium)
+                .build();
     }
 
     private int computeAge(LocalDate dob) {

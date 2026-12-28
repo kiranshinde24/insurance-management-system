@@ -70,10 +70,14 @@ async function refreshPremiumPreview() {
   var end        = document.getElementById("f-end").value;
   var hint       = document.getElementById("f-premium-hint");
 
-  if (!sumAssured || !typeId || !custId || !start || !end) return;
+  if (!sumAssured || !typeId || !custId || !start || !end) {
+    hidePremiumBreakdown();
+    return;
+  }
 
   var result = await calculatePremium(sumAssured, typeId, custId, start, end);
   if (result.error) {
+    hidePremiumBreakdown();
     hint.style.color = "#dc2626";
     hint.innerText = result.error;
     return;
@@ -81,7 +85,18 @@ async function refreshPremiumPreview() {
 
   document.getElementById("f-premium").value = result.premium;
   hint.style.color = "#16a34a";
-  hint.innerText = "Auto-calculated: ₹" + result.premium + " (editable before saving)";
+  hint.innerText = "Calculated by the server. The value can still be edited before saving.";
+  document.getElementById("breakdown-sum-assured").innerText = result.sumAssured;
+  document.getElementById("breakdown-base-rate").innerText = result.baseRate;
+  document.getElementById("breakdown-age-factor").innerText = result.ageFactor;
+  document.getElementById("breakdown-risk-factor").innerText = result.riskFactor;
+  document.getElementById("breakdown-term-years").innerText = result.termYears;
+  document.getElementById("breakdown-premium").innerText = result.premium;
+  document.getElementById("premium-breakdown").style.display = "block";
+}
+
+function hidePremiumBreakdown() {
+  document.getElementById("premium-breakdown").style.display = "none";
 }
 
 function wirePremiumPreviewListeners() {
@@ -100,6 +115,7 @@ async function openAdd() {
   });
   document.getElementById("f-premium-hint").innerText = "Fill sum assured, customer & type to auto-calculate.";
   document.getElementById("f-premium-hint").style.color = "#64748b";
+  hidePremiumBreakdown();
   clearFieldErrors(["f-polno", "f-premium", "f-cust", "f-type", "f-start", "f-end"]);
   await fillDropdown("f-cust",  "/admin/customers",  "id", "name");
   await fillDropdown("f-type",  "/policy-types",     "id", "name");
@@ -128,6 +144,7 @@ async function editPolicy(policyId) {
   document.getElementById("f-type").value        = p.typeId;
   document.getElementById("f-premium-hint").innerText = "Change sum assured, customer, type or dates to recalculate.";
   document.getElementById("f-premium-hint").style.color = "#64748b";
+  hidePremiumBreakdown();
   clearFieldErrors(["f-polno", "f-premium", "f-cust", "f-type", "f-start", "f-end"]);
   wirePremiumPreviewListeners();
   openModal("modal");

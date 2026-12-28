@@ -2,6 +2,7 @@ package com.insurance.service;
 
 import com.insurance.exception.BadRequestException;
 import com.insurance.model.PolicyType;
+import com.insurance.dto.PremiumBreakdown;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -194,5 +195,26 @@ class PremiumCalculationServiceTest {
         BigDecimal premium = service.calculate(new BigDecimal("100000"), bareType, dob, start, end);
 
         assertThat(premium).isEqualByComparingTo("100.00");
+    }
+
+    @Test
+    @DisplayName("Breakdown premium is exactly the same as the normal calculation")
+    void calculateBreakdown_matchesFinalPremium() {
+        LocalDate dob = LocalDate.now().minusYears(60);
+        LocalDate start = LocalDate.of(2026, 1, 1);
+        LocalDate end = start.plusMonths(18).plusDays(1);
+
+        PremiumBreakdown breakdown = service.calculateBreakdown(
+                new BigDecimal("120000"), standardType, dob, start, end);
+        BigDecimal finalPremium = service.calculate(
+                new BigDecimal("120000"), standardType, dob, start, end);
+
+        assertThat(breakdown.getSumAssured()).isEqualByComparingTo("120000");
+        assertThat(breakdown.getBaseRate()).isEqualByComparingTo("1.00");
+        assertThat(breakdown.getAgeFactor()).isEqualByComparingTo("1.60");
+        assertThat(breakdown.getRiskFactor()).isEqualByComparingTo("1.00");
+        assertThat(breakdown.getTermYears()).isEqualByComparingTo("1.583333");
+        assertThat(breakdown.getPremium()).isEqualByComparingTo(finalPremium);
+        assertThat(breakdown.getPremium()).isEqualByComparingTo("304.00");
     }
 }

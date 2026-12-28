@@ -1,6 +1,7 @@
 package com.insurance.service;
 
 import com.insurance.dto.PolicyDTO;
+import com.insurance.dto.PremiumBreakdown;
 import com.insurance.exception.BadRequestException;
 import com.insurance.exception.ForbiddenException;
 import com.insurance.exception.ResourceNotFoundException;
@@ -109,10 +110,16 @@ public class PolicyService {
     /** Public so the controller can expose a "preview premium before saving" endpoint. */
     public BigDecimal calculatePremium(BigDecimal sumAssured, Integer typeId, Integer custId,
                                         LocalDate start, LocalDate end) {
+        return calculatePremiumBreakdown(sumAssured, typeId, custId, start, end).getPremium();
+    }
+
+    public PremiumBreakdown calculatePremiumBreakdown(BigDecimal sumAssured, Integer typeId,
+                                                       Integer custId, LocalDate start,
+                                                       LocalDate end) {
         PolicyType type = typeRepo.findById(typeId)
                 .orElseThrow(() -> new ResourceNotFoundException("Policy type not found"));
         LocalDate dob = customerRepo.findById(custId).map(Customer::getDob).orElse(null);
-        return premiumCalculationService.calculate(sumAssured, type, dob, start, end);
+        return premiumCalculationService.calculateBreakdown(sumAssured, type, dob, start, end);
     }
 
     @Transactional
