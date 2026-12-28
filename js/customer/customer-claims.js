@@ -56,7 +56,7 @@ async function raiseClaim(btn) {
 }
 
 async function loadTable() {
-  showTableSkeleton("tbody", 8);
+  showTableSkeleton("tbody", 9);
   await loadClaimForm();
   var list = await apiGet("/customer/claims");
   if (!list) return;
@@ -83,11 +83,59 @@ async function loadTable() {
       "<td>" + desc + "</td>" +
       "<td>" + badge(c.status) + "</td>" +
       "<td>" + docCol + "</td>" +
+      "<td><button class='btn btn-sm btn-gray' onclick='openHistoryModal(" + c.id + ")'>Timeline</button></td>" +
       "</tr>";
   });
 
-  if (!html) html = "<tr><td colspan='8' class='empty-state-cell'><div class='empty-state'><i class='fa-solid fa-file-circle-exclamation'></i><span>No claims found</span></div></td></tr>";
+  if (!html) html = "<tr><td colspan='9' class='empty-state-cell'><div class='empty-state'><i class='fa-solid fa-file-circle-exclamation'></i><span>No claims found</span></div></td></tr>";
   document.getElementById("tbody").innerHTML = html;
+}
+
+function formatHistoryTime(iso) {
+  if (!iso) return "-";
+  var dt = new Date(iso);
+  if (isNaN(dt.getTime())) return iso;
+  return dt.toLocaleString();
+}
+
+async function openHistoryModal(claimId) {
+  var listEl = document.getElementById("history-list");
+  document.getElementById("history-modal-title").innerText = "Claim #" + claimId + " Status History";
+  listEl.innerHTML = "<li class='claim-timeline-empty'>Loading history...</li>";
+  document.getElementById("history-modal").style.display = "flex";
+
+  var history = await apiGet("/customer/claims/" + claimId + "/history");
+  listEl.innerHTML = "";
+  if (!history || history.length === 0) {
+    var empty = document.createElement("li");
+    empty.className = "claim-timeline-empty";
+    empty.textContent = "No history recorded yet.";
+    listEl.appendChild(empty);
+    return;
+  }
+
+  history.forEach(function (entry) {
+    var item = document.createElement("li");
+    item.className = "claim-timeline-item";
+
+    var status = document.createElement("div");
+    status.className = "claim-timeline-status";
+    status.textContent = entry.status;
+
+    var meta = document.createElement("div");
+    meta.className = "claim-timeline-meta";
+    meta.textContent = "by " + entry.changedBy + " · " + formatHistoryTime(entry.changedAt);
+
+    item.appendChild(status);
+    item.appendChild(meta);
+    listEl.appendChild(item);
+  });
+}
+
+function closeHistoryOutside(event) {
+  if (event.target === document.getElementById("history-modal")) {
+    document.getElementById("history-modal").style.display = "none";
+  }
 }
 
 loadTable();

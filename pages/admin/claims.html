@@ -134,6 +134,10 @@
             <span class="detail-value" id="d-description" style="white-space:pre-wrap;font-weight:400;color:#334155;font-size:13px;line-height:1.6"></span>
           </div>
 
+          <div style="margin-top:18px">
+            <div class="detail-section-title">Status History</div>
+            <ul id="d-history-list" class="claim-timeline"></ul>
+          </div>
 
         </div>
 
@@ -162,10 +166,15 @@
               >
             </div>
 
-            <!-- Completed: show green message -->
+            <!-- Approved: show green message -->
             <div id="d-completed-msg" style="display:none;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:9px;padding:14px 16px;color:#16a34a;font-weight:600;font-size:14px;margin-top:4px">
-              ✓ Claim completed<br>
+              ✓ Claim approved<br>
               <span style="font-size:13px;font-weight:400">Approved Amount: <b id="d-approved-show"></b></span>
+            </div>
+
+            <!-- Rejected: show red message -->
+            <div id="d-rejected-msg" class="claim-rejected-box" style="display:none">
+              ✕ Claim rejected
             </div>
           </div>
 

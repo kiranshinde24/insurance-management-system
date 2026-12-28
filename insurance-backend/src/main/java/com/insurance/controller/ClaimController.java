@@ -1,6 +1,7 @@
 package com.insurance.controller;
 
 import com.insurance.dto.ClaimDTO;
+import com.insurance.model.ClaimStatusHistory;
 import com.insurance.service.ClaimService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -56,10 +57,16 @@ public class ClaimController {
     public ResponseEntity<?> reject(@PathVariable Integer id) {
         return ResponseEntity.ok(service.reject(id));
     }
+
     @PutMapping("/admin/claims/{id}/review")
-public ResponseEntity<?> startReview(@PathVariable Integer id) {
-    return ResponseEntity.ok(service.startReview(id));
-}
+    public ResponseEntity<?> startReview(@PathVariable Integer id) {
+        return ResponseEntity.ok(service.startReview(id));
+    }
+
+    @GetMapping("/admin/claims/{id}/history")
+    public List<ClaimStatusHistory> adminHistory(@PathVariable Integer id) {
+        return service.getHistory(id);
+    }
 
     // ========== CUSTOMER ==========
 
@@ -69,13 +76,18 @@ public ResponseEntity<?> startReview(@PathVariable Integer id) {
         return service.getByCustomerId(custId);
     }
 
+    @GetMapping("/customer/claims/{id}/history")
+    public List<ClaimStatusHistory> customerHistory(@PathVariable Integer id, Authentication auth) {
+        Integer custId = (Integer) auth.getCredentials();
+        return service.getHistoryForCustomer(id, custId);
+    }
+
     /** Legacy path: attachment (if any) sent as base64 inside the JSON body. */
     @PostMapping(value = "/customer/claims", consumes = "application/json")
     public ResponseEntity<?> customerCreate(@Valid @RequestBody ClaimDTO dto, Authentication auth) {
         Integer custId = (Integer) auth.getCredentials();
         return ResponseEntity.ok(service.create(dto, custId));
     }
-
 
     // ========== AGENT ==========
 

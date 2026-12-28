@@ -94,24 +94,65 @@ async function openClaimModal(claimId) {
     viewDocBtn.style.display = "none";
   }
 
-  var isDecided = c.status === "Approved" || c.status === "Rejected";
-  document.getElementById("d-approve-wrap").style.display  = isDecided ? "none"  : "block";
-  document.getElementById("d-completed-msg").style.display = isDecided ? "block" : "none";
-  document.getElementById("d-save-btn").style.display      = isDecided ? "none"  : "inline-flex";
-  document.getElementById("d-reject-btn").style.display    = isDecided ? "none"  : "inline-flex";
-  if (isDecided) {
-    document.getElementById("d-approved-show").innerText = c.approvedAmount ? "₹" + c.approvedAmount : c.status;
-  } else {
+  var isApproved = c.status === "Approved";
+  var isRejected = c.status === "Rejected";
+  var inReview   = c.status === "Under review";
+
+  document.getElementById("d-completed-msg").style.display = isApproved ? "block" : "none";
+  document.getElementById("d-rejected-msg").style.display  = isRejected ? "block" : "none";
+  document.getElementById("d-review-btn").style.display    = c.status === "Pending" ? "inline-flex" : "none";
+  document.getElementById("d-approve-wrap").style.display  = inReview ? "block" : "none";
+  document.getElementById("d-save-btn").style.display      = inReview ? "inline-flex" : "none";
+  document.getElementById("d-reject-btn").style.display    = inReview ? "inline-flex" : "none";
+
+  if (isApproved) {
+    document.getElementById("d-approved-show").innerText = c.approvedAmount ? "₹" + c.approvedAmount : "-";
+  } else if (inReview) {
     document.getElementById("d-approved-input").value = "";
     clearFieldErrors(["d-approved-input"]);
   }
-  var inReview = c.status === "Under review";
-document.getElementById("d-review-btn").style.display   = c.status === "Pending" ? "inline-flex" : "none";
-document.getElementById("d-approve-wrap").style.display = inReview ? "block" : "none";
-document.getElementById("d-save-btn").style.display     = inReview ? "inline-flex" : "none";
-document.getElementById("d-reject-btn").style.display   = inReview ? "inline-flex" : "none";
 
   document.getElementById("claim-modal").style.display = "flex";
+  await loadClaimHistory(claimId);
+}
+
+function formatHistoryTime(iso) {
+  if (!iso) return "-";
+  var dt = new Date(iso);
+  if (isNaN(dt.getTime())) return iso;
+  return dt.toLocaleString();
+}
+
+async function loadClaimHistory(claimId) {
+  var listEl = document.getElementById("d-history-list");
+  listEl.innerHTML = "<li class='claim-timeline-empty'>Loading history...</li>";
+
+  var history = await apiGet("/admin/claims/" + claimId + "/history");
+  listEl.innerHTML = "";
+  if (!history || history.length === 0) {
+    var empty = document.createElement("li");
+    empty.className = "claim-timeline-empty";
+    empty.textContent = "No history recorded yet.";
+    listEl.appendChild(empty);
+    return;
+  }
+
+  history.forEach(function (entry) {
+    var item = document.createElement("li");
+    item.className = "claim-timeline-item";
+
+    var status = document.createElement("div");
+    status.className = "claim-timeline-status";
+    status.textContent = entry.status;
+
+    var meta = document.createElement("div");
+    meta.className = "claim-timeline-meta";
+    meta.textContent = "by " + entry.changedBy + " · " + formatHistoryTime(entry.changedAt);
+
+    item.appendChild(status);
+    item.appendChild(meta);
+    listEl.appendChild(item);
+  });
 }
 
 // Real-file claims come back with an attachmentUrl (served from /uploads/...);

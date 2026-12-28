@@ -2,8 +2,11 @@ package com.insurance.service;
 
 import com.insurance.dto.ClaimDTO;
 import com.insurance.exception.BadRequestException;
+import com.insurance.exception.ConflictException;
+import com.insurance.exception.ForbiddenException;
 import com.insurance.exception.ResourceNotFoundException;
 import com.insurance.model.Claim;
+import com.insurance.model.ClaimStatusHistory;
 import com.insurance.model.Customer;
 import com.insurance.model.Policy;
 import com.insurance.repository.*;
@@ -16,6 +19,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -33,12 +37,13 @@ class ClaimServiceTest {
     @Mock private CustomerRepository customerRepo;
     @Mock private AgentRepository agentRepo;
     @Mock private PolicyTypeRepository typeRepo;
+    @Mock private ClaimStatusHistoryRepository historyRepo;
 
     private ClaimService service;
 
     @BeforeEach
     void setUp() {
-        service = new ClaimService(repo, policyRepo, customerRepo, agentRepo, typeRepo);
+        service = new ClaimService(repo, policyRepo, customerRepo, agentRepo, typeRepo, historyRepo);
     }
 
     private Policy samplePolicy() {
@@ -104,6 +109,9 @@ class ClaimServiceTest {
         assertThat(saved.getStatus()).isEqualTo("Pending");
         verify(repo).save(argThat(c -> "Pending".equals(c.getStatus())
                 && "photo.png|image/png|base64data".equals(c.getAttachment())));
+        verify(historyRepo).save(argThat(h -> h.getClaimId().equals(1)
+                && "Pending".equals(h.getStatus())
+                && "customer:5".equals(h.getChangedBy())));
     }
 
     @Test
@@ -132,6 +140,9 @@ class ClaimServiceTest {
 
         assertThat(result.getStatus()).isEqualTo("Approved");
         assertThat(result.getApprovedAmount()).isEqualByComparingTo("450");
+        verify(historyRepo).save(argThat(h -> h.getClaimId().equals(1)
+                && "Approved".equals(h.getStatus())
+                && "admin".equals(h.getChangedBy())));
     }
 
     @Test
@@ -157,6 +168,124 @@ class ClaimServiceTest {
         ClaimDTO result = service.reject(1);
 
         assertThat(result.getStatus()).isEqualTo("Rejected");
+        verify(historyRepo).save(argThat(h -> h.getClaimId().equals(1)
+                && "Rejected".equals(h.getStatus())
+                && "admin".equals(h.getChangedBy())));
+    }
+
+    @Test
+    @DisplayName("startReview moves a Pending claim to Under review and records history")
+    void startReview_pendingClaim_updatesStatusAndRecordsHistory() {
+        Claim claim = Claim.builder().id(1).polId(1).status("Pending")
+                .date(LocalDate.now()).amount(new BigDecimal("500")).build();
+        when(repo.findById(1)).thenReturn(Optional.of(claim));
+        when(repo.save(any(Claim.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(policyRepo.findById(1)).thenReturn(Optional.of(samplePolicy()));
+        when(customerRepo.findById(5)).thenReturn(Optional.of(Customer.builder().id(5).name("Jane").build()));
+
+        ClaimDTO result = service.startReview(1);
+
+        assertThat(result.getStatus()).isEqualTo("Under review");
+        verify(historyRepo).save(argThat(h -> h.getClaimId().equals(1)
+                && "Under review".equals(h.getStatus())
+                && "admin".equals(h.getChangedBy())));
+    }
+
+    @Test
+    @DisplayName("startReview rejects a claim that is not Pending")
+    void startReview_notPending_throwsConflict() {
+        Claim claim = Claim.builder().id(1).polId(1).status("Under review")
+                .date(LocalDate.now()).amount(new BigDecimal("500")).build();
+        when(repo.findById(1)).thenReturn(Optional.of(claim));
+
+        assertThatThrownBy(() -> service.startReview(1))
+                .isInstanceOf(ConflictException.class);
+        verify(repo, never()).save(any());
+        verify(historyRepo, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("approve rejects a claim that is not Under review")
+    void approve_notUnderReview_throwsConflict() {
+        Claim claim = Claim.builder().id(1).polId(1).status("Pending")
+                .date(LocalDate.now()).amount(new BigDecimal("500")).build();
+        when(repo.findById(1)).thenReturn(Optional.of(claim));
+
+        assertThatThrownBy(() -> service.approve(1, new BigDecimal("200")))
+                .isInstanceOf(ConflictException.class);
+        verify(repo, never()).save(any());
+        verify(historyRepo, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("reject rejects a claim that is not Under review")
+    void reject_notUnderReview_throwsConflict() {
+        Claim claim = Claim.builder().id(1).polId(1).status("Pending")
+                .date(LocalDate.now()).amount(new BigDecimal("500")).build();
+        when(repo.findById(1)).thenReturn(Optional.of(claim));
+
+        assertThatThrownBy(() -> service.reject(1))
+                .isInstanceOf(ConflictException.class);
+        verify(repo, never()).save(any());
+        verify(historyRepo, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("getHistory returns ordered status history for an existing claim")
+    void getHistory_existingClaim_returnsOrderedHistory() {
+        Claim claim = Claim.builder().id(1).polId(1).status("Under review")
+                .date(LocalDate.now()).amount(new BigDecimal("500")).build();
+        List<ClaimStatusHistory> entries = List.of(
+                new ClaimStatusHistory(1, 1, "Pending", "customer:5", LocalDateTime.now().minusHours(2)),
+                new ClaimStatusHistory(2, 1, "Under review", "admin", LocalDateTime.now().minusHours(1))
+        );
+        when(repo.findById(1)).thenReturn(Optional.of(claim));
+        when(historyRepo.findByClaimIdOrderByIdAsc(1)).thenReturn(entries);
+
+        List<ClaimStatusHistory> result = service.getHistory(1);
+
+        assertThat(result).hasSize(2);
+        assertThat(result.get(0).getStatus()).isEqualTo("Pending");
+        assertThat(result.get(1).getStatus()).isEqualTo("Under review");
+    }
+
+    @Test
+    @DisplayName("getHistory throws ResourceNotFoundException for an unknown claim")
+    void getHistory_unknownClaim_throwsNotFound() {
+        when(repo.findById(99)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.getHistory(99))
+                .isInstanceOf(ResourceNotFoundException.class);
+        verifyNoInteractions(historyRepo);
+    }
+
+    @Test
+    @DisplayName("getHistoryForCustomer returns history for the owning customer")
+    void getHistoryForCustomer_ownClaim_returnsHistory() {
+        Claim claim = Claim.builder().id(1).polId(1).status("Pending")
+                .date(LocalDate.now()).amount(new BigDecimal("500")).build();
+        ClaimStatusHistory entry = new ClaimStatusHistory(1, 1, "Pending", "customer:5", LocalDateTime.now());
+        when(repo.findById(1)).thenReturn(Optional.of(claim));
+        when(policyRepo.findById(1)).thenReturn(Optional.of(samplePolicy()));
+        when(historyRepo.findByClaimIdOrderByIdAsc(1)).thenReturn(List.of(entry));
+
+        List<ClaimStatusHistory> result = service.getHistoryForCustomer(1, 5);
+
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).getStatus()).isEqualTo("Pending");
+    }
+
+    @Test
+    @DisplayName("getHistoryForCustomer forbids viewing another customer's claim history")
+    void getHistoryForCustomer_otherCustomersClaim_throwsForbidden() {
+        Claim claim = Claim.builder().id(1).polId(1).status("Pending")
+                .date(LocalDate.now()).amount(new BigDecimal("500")).build();
+        when(repo.findById(1)).thenReturn(Optional.of(claim));
+        when(policyRepo.findById(1)).thenReturn(Optional.of(samplePolicy()));
+
+        assertThatThrownBy(() -> service.getHistoryForCustomer(1, 99))
+                .isInstanceOf(ForbiddenException.class);
+        verifyNoInteractions(historyRepo);
     }
 
     @Test
@@ -170,17 +299,19 @@ class ClaimServiceTest {
         verifyNoInteractions(repo);
     }
     @Test
-void create_otherCustomersPolicy_throwsForbidden() {
-    ClaimDTO dto = ClaimDTO.builder()
-            .polId(1).amount(new BigDecimal("500"))
-            .date(LocalDate.now().toString())
-            .description("Broken arm").build();
-    when(policyRepo.findById(1)).thenReturn(Optional.of(samplePolicy()));
+    @DisplayName("create forbids claiming on another customer's policy")
+    void create_otherCustomersPolicy_throwsForbidden() {
+        ClaimDTO dto = ClaimDTO.builder()
+                .polId(1).amount(new BigDecimal("500"))
+                .date(LocalDate.now().toString())
+                .description("Broken arm").build();
+        when(policyRepo.findById(1)).thenReturn(Optional.of(samplePolicy()));
 
-    assertThatThrownBy(() -> service.create(dto, 99))
-            .isInstanceOf(com.insurance.exception.ForbiddenException.class);
-    verify(repo, never()).save(any());
-}
+        assertThatThrownBy(() -> service.create(dto, 99))
+                .isInstanceOf(ForbiddenException.class);
+        verify(repo, never()).save(any());
+        verify(historyRepo, never()).save(any());
+    }
 
     @Test
     @DisplayName("getByCustomerId returns claims for all of the customer's policies")

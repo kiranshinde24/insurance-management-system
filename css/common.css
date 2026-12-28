@@ -823,3 +823,130 @@ body.dark .btn-theme-toggle {
     height: 28px;
   }
 }
+
+/* ============================================================
+   CLAIM STATUS TIMELINE (shared by admin and customer claim pages)
+   ============================================================ */
+.claim-timeline {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0 0 0 18px;
+  border-left: 2px solid #cbd5e1;
+}
+
+.claim-timeline-item {
+  position: relative;
+  padding: 0 0 12px 12px;
+  font-size: 13px;
+}
+
+.claim-timeline-item:last-child {
+  padding-bottom: 0;
+}
+
+.claim-timeline-item::before {
+  content: "";
+  position: absolute;
+  left: -24px;
+  top: 4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #2563eb;
+  border: 2px solid #ffffff;
+}
+
+.claim-timeline-status {
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.claim-timeline-meta {
+  font-size: 12px;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+.claim-timeline-empty {
+  list-style: none;
+  margin-left: -18px;
+  font-size: 13px;
+  color: #94a3b8;
+}
+
+.claim-rejected-box {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 9px;
+  padding: 14px 16px;
+  color: #dc2626;
+  font-weight: 600;
+  font-size: 14px;
+  margin-top: 4px;
+}
+
+.history-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.6);
+  align-items: center;
+  justify-content: center;
+  z-index: 900;
+}
+
+.history-modal {
+  background: #ffffff;
+  border-radius: 14px;
+  width: 460px;
+  max-width: 94%;
+  padding: 20px;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2);
+}
+
+.history-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.history-modal-header h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.history-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+body.dark .claim-timeline {
+  border-left-color: #475569;
+}
+
+body.dark .claim-timeline-item::before {
+  border-color: #1e293b;
+}
+
+body.dark .claim-timeline-status {
+  color: #f1f5f9;
+}
+
+body.dark .claim-timeline-meta {
+  color: #94a3b8;
+}
+
+body.dark .claim-rejected-box {
+  background: rgba(220, 38, 38, 0.12);
+  border-color: rgba(220, 38, 38, 0.35);
+  color: #f87171;
+}
+
+body.dark .history-modal {
+  background: #1e293b;
+  border: 1px solid #334155;
+  color: #f1f5f9;
+}
