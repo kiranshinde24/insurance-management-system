@@ -1,0 +1,71 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+:root{--bg:#fff;--sf:#fff;--tx:#1c2430;--mu:#5d6776;--pr:#2450b2;--ln:#d9dde4;--wa:#a86b00;--rv:#2450b2;--ok:#1f7a48;--no:#b23a32;--side:#f4f5f7}
+body.dark{--bg:#14171d;--sf:#1b1f27;--tx:#e8eaef;--mu:#a2abba;--pr:#7ea2ff;--ln:#333a47;--rv:#7ea2ff;--side:#1b1f27}
+body,body.dark{background:var(--bg);color:var(--tx);font-family:'Inter',system-ui,sans-serif}
+h1,h2,h3{font-family:inherit;color:var(--tx);letter-spacing:0}
+.navbar,body.dark .navbar{background:var(--side);border-bottom:1px solid var(--ln);box-shadow:none}
+.nav-logo-icon{display:none}.nav-logo-text,.nav-logo-text span,.nav-user span{color:var(--tx)}
+.nav-links a{color:var(--mu);border-radius:4px}
+.nav-links a.active,.nav-links a:hover{background:var(--sf);color:var(--pr);box-shadow:inset 3px 0 0 var(--pr)}
+.nav-avatar{background:var(--ln);color:var(--tx)}
+.btn-logout{background:none;border:1px solid var(--ln);color:var(--tx)}
+@media(min-width:801px){
+ body:has(.navbar){padding-left:220px}
+ .navbar{position:fixed!important;inset:0 auto 0 0;width:220px;height:100vh!important;display:flex;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:24px;padding:22px 14px!important;border-right:1px solid var(--ln);border-bottom:0!important;box-sizing:border-box}
+ .nav-links{position:static!important;transform:none!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:4px}
+ .nav-right{margin-top:auto;display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+ .page{margin:0!important;max-width:1100px}
+}
+.card,.stat-card,.sum-box,.tile,body.dark .card,body.dark .stat-card{background:var(--sf);color:var(--tx);border:1px solid var(--ln);border-radius:6px;box-shadow:none}
+.stat-card:hover,.sum-box:hover{transform:none;box-shadow:none}
+.banner{background:none;color:var(--tx);border-bottom:2px solid var(--tx);border-radius:0;padding:0 0 18px;box-shadow:none}
+.banner::before,.banner::after{display:none}
+.banner h2,.banner p,.banner .bval,.banner .blbl,.banner span{color:var(--tx)}
+.btn{border-radius:4px}.btn-primary,.login-btn{background:var(--pr)!important;border-color:var(--pr)!important;color:#fff!important;box-shadow:none!important;border-radius:4px!important}
+body.dark .btn-primary,body.dark .login-btn{color:#10131a!important}
+th{background:none!important;color:var(--mu)!important;border-bottom:2px solid var(--tx)}
+td{border-bottom:1px solid var(--ln)}
+.btn-theme-toggle{width:52px;height:28px;border-radius:28px;border:1px solid var(--ln);background:var(--sf);font-size:0;position:relative;cursor:pointer;padding:0}
+.btn-theme-toggle::after{content:"☀";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:var(--tx);color:var(--sf);font-size:13px;line-height:22px;transition:transform .2s}
+body.dark .btn-theme-toggle::after{content:"☾";transform:translateX(24px)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.actions a{border:1px solid var(--pr);color:var(--pr);padding:8px 14px;border-radius:4px;text-decoration:none;font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin:12px 0 28px}
+.tile{padding:16px}.tile p{color:var(--mu);margin:6px 0}.tile strong{font-size:1.4rem}
+.steps{display:flex;gap:4px;margin-top:12px}
+.steps span{flex:1;border-top:4px solid var(--ln);padding-top:5px;font-size:.8rem;color:var(--mu)}
+.steps span.on{border-color:var(--c);color:var(--tx);font-weight:600}
+/* login and register */
+.login-page{min-height:100vh;width:100%;margin:0;padding:0!important;display:grid!important;grid-template-columns:minmax(0,2fr) minmax(0,3fr);background:var(--bg)!important}
+.login-page::before{content:"InSurance\A\A 1. File a claim\A 2. It gets reviewed\A 3. Approved or rejected, with every step recorded";white-space:pre-wrap;background:#1c2f66;color:#fff;padding:12vh 8%;font-size:1.15rem;line-height:2}
+.login-page::after{display:none}
+.login-card,body.dark .login-card{justify-self:center;align-self:center;width:min(400px,88%);background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none;color:var(--tx);padding:30px 0}
+.login-brand-icon{display:none}.login-brand-name,.login-card .sub,.login-card label{color:var(--tx)!important;-webkit-text-fill-color:var(--tx)}
+.login-field input{background:var(--sf)!important;color:var(--tx)!important;border:1px solid var(--ln)!important;border-radius:4px!important}
+@media(max-width:800px){.login-page{grid-template-columns:1fr}.login-page::before{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== Product theme ===== */
+:root{--bg:#f5f7fa;--sf:#fff;--tx:#0e1b2c;--mu:#56657a;--pr:#1d4ed8;--ln:#e1e6ee;--side:#0b1728;--sh:0 1px 2px rgba(14,27,44,.06),0 8px 24px rgba(14,27,44,.06)}
+body.dark{--bg:#0a111d;--sf:#111b2b;--tx:#e8eef7;--mu:#98a7bd;--pr:#7aa2ff;--ln:#223149;--side:#070d17}
+.navbar,body.dark .navbar{background:var(--side);border-color:var(--side)}
+.nav-logo-text,.nav-logo-text span,.nav-user span,.nav-links a,.btn-logout{color:#e8eef7}
+.nav-links a{opacity:.72;border-radius:8px}
+.nav-links a.active,.nav-links a:hover{opacity:1;background:rgba(255,255,255,.1);color:#fff;box-shadow:none}
+.card,.stat-card,.sum-box,.tile,body.dark .card,body.dark .stat-card{border-radius:12px;box-shadow:var(--sh)}
+.banner{border-bottom:1px solid var(--ln)}
+.btn,.btn-primary,.login-btn{border-radius:8px!important}
+th{border-bottom:1px solid var(--ln);font-size:.8rem}
+td{padding-top:14px;padding-bottom:14px}
+.login-page::before{background:radial-gradient(circle at 20% 15%,#1e3a6e,#0b1728 65%);content:"InSurance\A\A Policies and claims,\A with every decision on record.";font-size:1.5rem;font-weight:600;line-height:1.7;padding-top:30vh}
+.login-card,body.dark .login-card{background:var(--sf)!important;border:1px solid var(--ln)!important;border-radius:14px;box-shadow:var(--sh)!important;padding:32px}
+.login-page::before{position:static!important;order:-1;width:auto!important;height:auto!important;inset:auto!important;border-radius:0!important;transform:none!important;filter:none!important;opacity:1!important;animation:none!important;align-self:stretch;justify-self:stretch;margin:0!important;padding-left:10%;padding-right:8%}
+
+/* ===== Cover cards, search-free dashboard ===== */
+.tile.cover{border:0;color:#10182b;min-height:170px;transition:transform .2s,box-shadow .2s}
+.tile.cover p{color:#2c3650}
+.tile.cover:hover{transform:perspective(700px) rotateX(7deg) rotateY(-6deg) translateY(-4px);box-shadow:0 18px 32px rgba(20,35,80,.22)}
+.c0{background:linear-gradient(135deg,#ffd978,#ffc24b)!important}.c1{background:linear-gradient(135deg,#d3c2ff,#b69cf5)!important}.c2{background:linear-gradient(135deg,#d8f2a6,#bfe57b)!important}
+.due{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:20px;background:#10182b;color:#fff;font-size:.8rem;font-weight:600}
+.bars{grid-column:1/-1}.bar{display:grid;grid-template-columns:110px 1fr 30px;gap:10px;align-items:center;margin-top:10px}
+.bar i{display:block;height:10px;border-radius:6px;background:var(--pr);min-width:2px}

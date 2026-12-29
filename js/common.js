@@ -350,23 +350,25 @@ function badge(status) {
 var themeToggleBtn = document.getElementById("themeToggle");
 var body = document.body;
 
-if (localStorage.getItem("theme") === "dark") {
-  body.classList.add("dark");
-  if (themeToggleBtn) themeToggleBtn.textContent = "Light";
-} else {
-  if (themeToggleBtn) themeToggleBtn.textContent = "Dark";
+function updateThemeToggle() {
+  if (!themeToggleBtn) return;
+  var nextTheme = body.classList.contains("dark") ? "light" : "dark";
+  var label = themeToggleBtn.querySelector(".switch-label");
+  if (label) label.textContent = body.classList.contains("dark") ? "Dark" : "Light";
+  else themeToggleBtn.textContent = body.classList.contains("dark") ? "Light" : "Dark";
+  themeToggleBtn.setAttribute("aria-label", "Switch to " + nextTheme + " theme");
+  themeToggleBtn.setAttribute("aria-pressed", String(body.classList.contains("dark")));
 }
+
+var savedTheme = localStorage.getItem("theme");
+if (savedTheme === "dark") body.classList.add("dark");
+if (savedTheme === "light") body.classList.remove("dark");
+updateThemeToggle();
 
 if (themeToggleBtn) {
   themeToggleBtn.addEventListener("click", function () {
-    if (body.classList.contains("dark")) {
-      body.classList.remove("dark");
-      localStorage.setItem("theme", "light");
-      themeToggleBtn.textContent = "Dark";
-    } else {
-      body.classList.add("dark");
-      localStorage.setItem("theme", "dark");
-      themeToggleBtn.textContent = "Light";
-    }
+    body.classList.toggle("dark");
+    localStorage.setItem("theme", body.classList.contains("dark") ? "dark" : "light");
+    updateThemeToggle();
   });
 }

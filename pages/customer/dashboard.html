@@ -1,88 +1,57 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Customer Dashboard | Insurance</title>
-
-  <link rel="stylesheet" href="../../css/dashboard.css">
-  <link rel="stylesheet" href="../../css/common.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <title>Customer dashboard | Claimline</title>
+  <link rel="stylesheet" href="../../css/customer-dashboard.css">
 </head>
-
-<body>
-
-  <nav class="navbar">
-    <a class="nav-logo" href="dashboard.html">
-      <div class="nav-logo-icon">IN</div>
-      <span class="nav-logo-text">In<span>Surance</span></span>
-    </a>
-    <div class="nav-links">
-      <a href="dashboard.html" class="active">Dashboard</a>
-      <a href="my-policies.html">My Policies</a>
-      <a href="my-claims.html">My Claims</a>
-      <a href="profile.html">Profile</a>
-    </div>
-    <div class="nav-right">
-      <button id="themeToggle" class="btn-theme-toggle" aria-label="Toggle Dark/Light Theme">Light</button>
-      <div class="nav-user">
-        <div class="nav-avatar" id="nav-avatar">CU</div>
-        <span id="nav-username">Customer</span>
+<body class="customer-dashboard-page dark">
+  <div class="customer-shell">
+    <aside class="customer-sidebar" aria-label="Customer navigation">
+      <a class="customer-brand" href="../../index.html"><span class="brand-mark">CL</span><span>Claimline</span></a>
+      <nav class="customer-nav">
+        <a class="customer-nav-link active" href="dashboard.html"><span class="nav-icon" aria-hidden="true">⌂</span><span>Dashboard</span></a>
+        <a class="customer-nav-link" href="my-policies.html"><span class="nav-icon" aria-hidden="true">▣</span><span>My policies</span></a>
+        <a class="customer-nav-link" href="my-claims.html"><span class="nav-icon" aria-hidden="true">▤</span><span>My claims</span></a>
+        <a class="customer-nav-link" href="profile.html"><span class="nav-icon" aria-hidden="true">○</span><span>Profile</span></a>
+      </nav>
+      <div class="customer-promo">
+        <span class="promo-kicker">Stay protected</span>
+        <h2>Keep your cover easy to understand.</h2>
+        <p>Review your policy details and claim history whenever you need them.</p>
+        <a href="my-policies.html">View my policies <span aria-hidden="true">↗</span></a>
       </div>
-      <button class="btn-logout" onclick="logout()">Logout</button>
-    </div>
-  </nav>
+      <div class="customer-sidebar-footer"><a class="customer-nav-link" href="profile.html"><span class="nav-icon" aria-hidden="true">⚙</span><span>Settings</span></a><button class="customer-logout" type="button" onclick="logout()">Log out</button></div>
+    </aside>
 
-  <div class="page">
-    <div class="banner">
-      <div class="banner-text">
-        <h2>Welcome back, <span id="welcome-name">Customer</span></h2>
-        <p>Manage your policies and claim requests from one place.</p>
-      </div>
-      <div class="banner-stats">
-        <div class="bstat">
-          <div class="bval" id="totalPolicies">0</div>
-          <div class="blbl">My Policies</div>
+    <main class="customer-main">
+      <header class="customer-header">
+        <div><p class="header-kicker">Customer workspace</p><h1>Hello, <span id="welcome-name">Customer</span></h1><p class="header-subtitle">Here is the current state of your cover and claims.</p></div>
+        <div class="header-actions"><button id="themeToggle" class="theme-switch" type="button" aria-label="Switch to light theme" aria-pressed="true"><span class="switch-knob" aria-hidden="true"></span><span class="switch-label">Dark</span></button><span id="nav-username" class="sr-only">Customer</span><div class="customer-avatar" id="nav-avatar" aria-label="Customer profile">CU</div></div>
+      </header>
+
+      <section class="cover-section" aria-labelledby="cover-title">
+        <div class="section-heading"><div><p class="section-kicker">Your protection</p><h2 id="cover-title">Policy portfolio</h2></div><a class="text-link" href="my-policies.html">View all policies <span aria-hidden="true">↗</span></a></div>
+        <div class="cover-grid" id="recentPolicies" aria-live="polite"></div>
+      </section>
+
+      <section class="customer-grid" aria-label="Claims and policy details">
+        <div class="customer-primary-column">
+          <section class="dashboard-panel chart-panel" aria-labelledby="chart-title">
+            <div class="panel-heading"><div><p class="section-kicker">Claim file movement</p><h2 id="chart-title">Claims by stage</h2></div><span class="panel-count"><strong id="totalPolicies">0</strong> policies · <strong id="pastClaims">0</strong> claims</span></div>
+            <div class="claim-chart" id="claimChart" aria-live="polite"></div>
+          </section>
+          <div class="detail-grid">
+            <section class="dashboard-panel detail-panel" aria-labelledby="claims-title"><div class="panel-heading"><div><p class="section-kicker">Latest files</p><h2 id="claims-title">Recent claims</h2></div><a class="text-link" href="my-claims.html">Open claims</a></div><div class="claim-list" id="recentClaims" aria-live="polite"></div></section>
+            <section class="dashboard-panel detail-panel" aria-labelledby="snapshot-title"><div class="panel-heading"><div><p class="section-kicker">At a glance</p><h2 id="snapshot-title">Coverage snapshot</h2></div></div><div class="snapshot-list"><div><span>Active policies</span><strong id="activePolicies">0</strong></div><div><span>Pending claims</span><strong id="pendingClaims">0</strong></div><div><span>Next action</span><strong class="snapshot-action">Check a claim</strong></div></div><a class="panel-action" href="my-claims.html">Review claim history <span aria-hidden="true">→</span></a></section>
+          </div>
         </div>
-        <div class="bstat">
-          <div class="bval" id="pendingClaims">0</div>
-          <div class="blbl">Pending Claims</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="stat-row">
-      <div class="stat-card">
-        <h3 id="activePolicies">0</h3>
-        <p>Active Policies</p>
-      </div>
-      <div class="stat-card">
-        <h3 id="pastClaims">0</h3>
-        <p>Total Claims</p>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-header">
-        <h3>Recent Policies</h3>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Policy No</th>
-              <th>Type</th>
-              <th>Premium</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody id="recentPolicies"></tbody>
-        </table>
-      </div>
-    </div>
+        <aside class="policy-rail" aria-labelledby="rail-title"><div class="panel-heading"><div><p class="section-kicker">Policy book</p><h2 id="rail-title">Your policies</h2></div></div><div id="policyRail" class="rail-list" aria-live="polite"></div></aside>
+      </section>
+    </main>
   </div>
-
+  <nav class="mobile-bottom-nav" aria-label="Mobile navigation"><a class="active" href="dashboard.html"><span aria-hidden="true">⌂</span>Home</a><a href="my-policies.html"><span aria-hidden="true">▣</span>Policies</a><a href="my-claims.html"><span aria-hidden="true">▤</span>Claims</a><a href="profile.html"><span aria-hidden="true">○</span>Profile</a></nav>
   <script src="../../js/common.js"></script>
   <script src="../../js/customer/customer-dashboard.js"></script>
 </body>
