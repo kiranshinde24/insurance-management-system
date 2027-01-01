@@ -31,10 +31,10 @@ public class PublicController {
 
     @GetMapping("/quote")
     public QuoteCalculator.Quote quote(@RequestParam Integer typeId,
-                                  @RequestParam BigDecimal sumAssured,
-                                  @RequestParam int age,
-                                  @RequestParam int years,
-                                  @RequestParam(required = false) String addons) {
+                                       @RequestParam BigDecimal sumAssured,
+                                       @RequestParam int age,
+                                       @RequestParam int years,
+                                       @RequestParam(required = false) String addons) {
         if (sumAssured.compareTo(new BigDecimal("10000")) < 0 || sumAssured.compareTo(new BigDecimal("10000000")) > 0)
             throw new BadRequestException("Cover must be between 10,000 and 1,00,00,000");
         if (age < 18 || age > 80) throw new BadRequestException("Age must be between 18 and 80");
@@ -42,11 +42,15 @@ public class PublicController {
 
         PolicyType type = typeService.getById(typeId);
         LocalDate start = LocalDate.now();
-        BigDecimal basePerYear = premiumService.calculate(sumAssured, type, start.minusYears(age), start, start.plusYears(1));
+        // One year of base premium from the same engine staff use to issue policies.
+        BigDecimal basePerYear = premiumService.calculate(sumAssured, type,
+                start.minusYears(age), start, start.plusYears(1));
         try {
-            return QuoteCalculator.quote(basePerYear, sumAssured, years, type.getName(), QuoteCalculator.parse(addons));
+            return QuoteCalculator.quote(basePerYear, sumAssured, years, type.getName(),
+                    QuoteCalculator.parse(addons));
         } catch (IllegalArgumentException e) {
-            throw new BadRequestException(e.getMessage() != null && e.getMessage().startsWith("No enum") ? "Unknown add-on" : e.getMessage());
+            throw new BadRequestException(e.getMessage().startsWith("No enum")
+                    ? "Unknown add-on" : e.getMessage());
         }
     }
 }

@@ -10,6 +10,7 @@ function setUserInfo() {
 
 async function loadDashboard() {
   setUserInfo();
+  showSavedQuote();
   var data = await apiGet("/customer/dashboard");
   if (!data) return;
   ["totalPolicies", "activePolicies", "pendingClaims", "pastClaims"].forEach(function (id) {
@@ -25,6 +26,20 @@ async function loadDashboard() {
   var tiles = claims.slice(0, 3).map(claimTile);
   if (claims.length) tiles.push(statusChart(claims));
   fill("recentClaims", tiles, "No claims yet. Use File a claim when you need one.");
+}
+
+// The quote chosen on the home page, kept in this browser only.
+function showSavedQuote() {
+  var box = document.getElementById("savedQuote"), s;
+  try { s = JSON.parse(localStorage.getItem("savedQuote")); } catch (e) { return; }
+  if (!s || !s.quote) return;
+  var o = s.quote[s.mode];
+  box.innerHTML = "<h3>Your saved quote</h3><div class='tiles'><div class='tile'><b>" + esc(s.plan) + "</b><p>Cover ₹" +
+    money(s.quote.cover) + " for " + money(s.quote.years) + " year(s), age " + money(s.age) + "</p><strong>₹" + money(o.payment) +
+    "</strong> " + (s.mode === "monthly" ? "a month" : "a year") +
+    "<p>An estimate. Contact staff to have the policy issued.</p><a href='../../index.html#calculator'>Calculate again</a> " +
+    "<button type='button' class='idbtn'>Remove</button></div></div>";
+  box.querySelector("button").onclick = function () { localStorage.removeItem("savedQuote"); box.innerHTML = ""; };
 }
 
 function coverCard(p, i) {

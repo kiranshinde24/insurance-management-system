@@ -1,19 +1,127 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>InSurance | Price your cover, file claims online</title>
-<link rel="icon" href="assets/logo.svg"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&display=swap"><link rel="stylesheet" href="css/landing.css">
+<link rel="icon" href="assets/logo.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="css/landing.css">
 </head>
 <body>
-<header class="w"><span class="logo"><img src="assets/logo.svg" alt="">InSurance</span><nav><a href="#why">Why us</a><a href="#plans">Plans</a><a href="#flow">Claims</a><a href="#faq">Questions</a><a href="pages/login.html">Log in</a><a class="btn" href="#calculator">Get a price</a></nav></header>
+<header class="w">
+  <span class="logo"><img src="assets/logo.svg" alt="">InSurance</span>
+  <nav>
+    <a href="#why">Why us</a><a href="#plans">Plans</a><a href="#flow">Claims</a><a href="#faq">Questions</a>
+    <a href="pages/login.html">Log in</a><a class="btn" href="#calculator">Get a price</a>
+  </nav>
+</header>
+
 <main>
-<section class="hero"><div class="w two"><div><h1>Buy insurance knowing what you pay and what you get</h1><p>Price your cover in a minute, then follow every claim from filing to decision.</p><div class="acts"><a class="btn" href="#calculator">Calculate my premium</a><a class="btn line" href="pages/customer/register.html">Create account</a></div><ul class="facts"><li><b id="planCount">–</b><span>plans to compare</span></li><li><b>5%</b><span>off when you pay yearly</span></li><li><b>3</b><span>tracked claim stages</span></li></ul></div><img class="shot" src="assets/family.jpg" alt="Mother holding her daughter"></div></section>
-<section class="tint" id="why"><div class="w two"><img class="land" src="assets/consultation.jpg" alt="Couple going through a policy with an advisor"><div><h2>Why choose us</h2><ul class="why"><li><b>Prices you can check</b><span>Your age, cover, term and plan decide the premium, and you see it change as you choose.</span></li><li><b>Claims with a record</b><span>Each status change is saved with its time. A rejection always carries a reason.</span></li><li><b>Only you see your policies</b><span>The server checks who owns a policy before showing it or accepting a claim.</span></li></ul></div></div></section>
-<section id="plans"><div class="w"><h2>Cover for everyday life</h2><div class="cards"><a class="card" href="#calculator"><img src="assets/doctor.jpg" alt="Doctor holding a notebook"><div><h3>Health</h3><p>Help with hospital and treatment costs.</p></div></a><a class="card" href="#calculator"><img src="assets/car.jpg" alt="Red car on a wet road"><div><h3>Motor</h3><p>Cover for your vehicle on the road.</p></div></a><a class="card" href="#calculator"><img src="assets/house.jpg" alt="White house with balconies"><div><h3>Home</h3><p>Protection for your house and belongings.</p></div></a><a class="card" href="#calculator"><img src="assets/family.jpg" alt="Mother holding her daughter"><div><h3>Life</h3><p>Money for your family if you are not there.</p></div></a></div></div></section>
-<section id="calculator"><div class="w"><h2>Calculate your premium</h2><p>Move the sliders and compare paying yearly with paying monthly.</p><div class="calc"><form class="panel" id="calcForm"><fieldset><legend>Plan</legend><div class="pills" id="planPills"></div></fieldset><label class="slide">Your age <output id="ageOut"></output><input type="range" name="age" min="18" max="80" value="28"></label><label class="slide">Cover amount <output id="coverOut"></output><input type="range" name="sumAssured" min="100000" max="10000000" step="100000" value="1000000"></label><label class="slide">Term <output id="yearsOut"></output><input type="range" name="years" min="1" max="30" value="10"></label><fieldset><legend>Extra cover</legend><label class="addon"><input type="checkbox" value="ACCIDENT"><div><b>Accident cover, +8%</b><span>Extra protection for accidental injury.</span></div></label><label class="addon"><input type="checkbox" value="ILLNESS"><div><b>Critical illness, +20%</b><span>Extra protection for serious illness.</span></div></label><label class="addon" id="returnRow"><input type="checkbox" value="RETURN"><div><b>Return of premium, +60%</b><span>Life plans of 10 years or more.</span></div></label></fieldset></form><div class="results"><p id="calcMsg" role="status">Loading plans…</p><div class="price best" data-mode="yearly" hidden><h3>Pay yearly</h3><p class="amt"></p><dl></dl><a class="btn" href="pages/customer/register.html">Save this quote</a></div><div class="price" data-mode="monthly" hidden><h3>Pay monthly</h3><p class="amt"></p><dl></dl><a class="btn line" href="pages/customer/register.html">Save this quote</a></div><p>An estimate, not an offer of insurance. Taxes are not included. Staff issue the final policy.</p></div></div></div></section>
-<section id="flow"><div class="w"><h2>How a claim moves</h2><ol class="steps"><li><h3>You file it</h3><p>Choose the policy, enter the amount and describe what happened.</p></li><li><h3>Staff review it</h3><p>The claim shows as Under review while it is checked.</p></li><li><h3>You get a decision</h3><p>Approved with an amount, or rejected with a reason.</p></li></ol></div></section>
-<section class="tint" id="faq"><div class="w two"><div><h2>Questions</h2><details><summary>How is my premium worked out?</summary><p>From your cover amount, the plan's rate and risk, and your age. Extra cover adds the percentage shown.</p></details><details><summary>What does return of premium pay back?</summary><p>If you make no claim during the term, you get back what you paid for base cover and this option.</p></details><details><summary>Can I buy online?</summary><p>Not yet. Create an account and staff issue your policy.</p></details><details><summary>Is this a real insurance company?</summary><p>No. It is a demonstration project.</p></details></div><img class="land" src="assets/staff.jpg" alt="Advisor beside a whiteboard reading Insurance"></div></section>
-<div class="w" style="margin-top:80px"><div class="cta"><div><h2>Keep your cover in one place</h2><p>View policies, file claims and follow them.</p></div><a class="btn" href="pages/customer/register.html">Create account</a></div></div>
-</main><footer><div class="w">Demonstration project by Kiran Shinde. Java, Spring Boot and MySQL. <a href="pages/login.html">Log in</a></div></footer><script src="js/landing.js"></script>
-</body></html>
+<section class="hero">
+  <div class="w two">
+    <div>
+      <h1>Buy insurance knowing what you pay and what you get</h1>
+      <p>Price your cover in a minute, then follow every claim from filing to decision.</p>
+      <div class="acts"><a class="btn" href="#calculator">Calculate my premium</a><a class="btn line" href="pages/customer/register.html">Create account</a></div>
+      <ul class="facts">
+        <li><b id="planCount">–</b><span>plans to compare</span></li>
+        <li><b>5%</b><span>off when you pay yearly</span></li>
+        <li><b>3</b><span>tracked claim stages</span></li>
+      </ul>
+    </div>
+    <img class="shot" src="assets/family.jpg" alt="Mother holding her daughter">
+  </div>
+</section>
+
+<section class="tint" id="why">
+  <div class="w two">
+    <img class="land" src="assets/consultation.jpg" alt="Couple going through a policy with an advisor">
+    <div>
+      <h2>Why choose us</h2>
+      <ul class="why">
+        <li><b>Prices you can check</b><span>Your age, cover, term and plan decide the premium, and you see it change as you choose.</span></li>
+        <li><b>Claims with a record</b><span>Each status change is saved with its time. A rejection always carries a reason.</span></li>
+        <li><b>Only you see your policies</b><span>The server checks who owns a policy before showing it or accepting a claim.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="plans">
+  <div class="w">
+    <h2>Cover for everyday life</h2>
+    <div class="cards">
+      <a class="card" href="#calculator"><img src="assets/doctor.jpg" alt="Doctor holding a notebook"><div><h3>Health</h3><p>Help with hospital and treatment costs.</p></div></a>
+      <a class="card" href="#calculator"><img src="assets/car.jpg" alt="Red car on a wet road"><div><h3>Motor</h3><p>Cover for your vehicle on the road.</p></div></a>
+      <a class="card" href="#calculator"><img src="assets/house.jpg" alt="White house with balconies"><div><h3>Home</h3><p>Protection for your house and belongings.</p></div></a>
+      <a class="card" href="#calculator"><img src="assets/family-cover.jpg" alt="Child resting in her mother's arms" loading="lazy"><div><h3>Life</h3><p>Money for your family if you are not there.</p></div></a>
+    </div>
+  </div>
+</section>
+
+<section id="calculator">
+  <div class="w">
+    <h2>Calculate your premium</h2>
+    <p>Move the sliders and compare paying yearly with paying monthly.</p>
+    <div class="calc">
+      <form class="panel" id="calcForm">
+        <fieldset><legend>Plan</legend><div class="pills" id="planPills"></div></fieldset>
+        <label class="slide">Your age <output id="ageOut"></output><input type="range" name="age" min="18" max="80" value="28"></label>
+        <label class="slide">Cover amount <output id="coverOut"></output><input type="range" name="sumAssured" min="100000" max="10000000" step="100000" value="1000000"></label>
+        <label class="slide">Term <output id="yearsOut"></output><input type="range" name="years" min="1" max="30" value="10"></label>
+        <fieldset><legend>Extra cover</legend>
+          <label class="addon"><input type="checkbox" value="ACCIDENT"><div><b>Accident cover, +8%</b><span>Extra protection for accidental injury.</span></div></label>
+          <label class="addon"><input type="checkbox" value="ILLNESS"><div><b>Critical illness, +20%</b><span>Extra protection for serious illness.</span></div></label>
+          <label class="addon" id="returnRow"><input type="checkbox" value="RETURN"><div><b>Return of premium, +60%</b><span>Get your premiums back if you make no claim. Life plans of 10 years or more.</span></div></label>
+        </fieldset>
+      </form>
+      <div class="results">
+        <p id="calcMsg" role="status">Loading plans…</p>
+        <div class="price best" data-mode="yearly" hidden>
+          <h3>Pay yearly</h3><p class="amt"></p>
+          <dl></dl><a class="btn" href="pages/customer/register.html">Save this quote</a>
+        </div>
+        <div class="price" data-mode="monthly" hidden>
+          <h3>Pay monthly</h3><p class="amt"></p>
+          <dl></dl><a class="btn line" href="pages/customer/register.html">Save this quote</a>
+        </div>
+        <p>An estimate, not an offer of insurance. Add-ons, the yearly discount and money back are sample pricing: issued policies do not include them yet. Taxes are not included. Staff issue the final policy.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="flow">
+  <div class="w">
+    <h2>How a claim moves</h2>
+    <ol class="steps">
+      <li><h3>You file it</h3><p>Choose the policy, enter the amount and describe what happened.</p></li>
+      <li><h3>Staff review it</h3><p>The claim shows as Under review while it is checked.</p></li>
+      <li><h3>You get a decision</h3><p>Approved with an amount, or rejected with a reason.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="tint" id="faq">
+  <div class="w two">
+    <div>
+      <h2>Questions</h2>
+      <details><summary>How is my premium worked out?</summary><p>From your cover amount, the plan's rate and risk, and your age. Extra cover adds the percentage shown.</p></details>
+      <details><summary>What does return of premium pay back?</summary><p>If you make no claim during the term, you get back what you paid for base cover and this option. Accident and illness charges are not returned.</p></details>
+      <details><summary>Can I buy online?</summary><p>Not yet. Create an account and staff issue your policy.</p></details>
+      <details><summary>Is this a real insurance company?</summary><p>No. It is a demonstration project.</p></details>
+    </div>
+    <img class="land" src="assets/staff.jpg" alt="Advisor beside a whiteboard reading Insurance">
+  </div>
+</section>
+
+<div class="w" style="margin-top:80px">
+  <div class="cta"><div><h2>Keep your cover in one place</h2><p>View policies, file claims and follow them.</p></div><a class="btn" href="pages/customer/register.html">Create account</a></div>
+</div>
+</main>
+
+<footer><div class="w">Demonstration project by Kiran Shinde. Java, Spring Boot and MySQL. <a href="pages/login.html">Log in</a></div></footer>
+<script src="js/landing.js"></script>
+</body>
+</html>

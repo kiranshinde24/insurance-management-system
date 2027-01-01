@@ -21,44 +21,27 @@ An end-to-end Insurance Claims Management System built using **Java, Spring Boot
 - Track claim status and approved amounts.
 
 
-## Application Screenshots
+## Screenshots
 
-### Authentication
-| Login | Registration |
-|---|---|
-| ![Login](screenshots/login.PNG) | ![Registration](screenshots/register.PNG) |
+![Home page](screenshots/home.png)
 
-### Admin Dashboard
-![Admin Dashboard](screenshots/Admin_Dashboard.PNG)
+![Premium calculator](screenshots/calculator.png)
 
-![Admin Dashboard Overview](screenshots/admin_dashboard_1.PNG)
+![Login](screenshots/login.png)
 
-| Customer Details | Claim Requests |
-|---|---|
-| ![Customer Details](screenshots/Admin_customer_details_page.PNG) | ![Claim Requests](screenshots/admin_claim_requested_page.PNG) |
+## Premium calculator
 
+The home page calculator calls `GET /api/public/quote`. Nothing is saved on the server.
 
-![Payments History](screenshots/admin_payments_history_page.PNG)
+- One year of base premium = (cover / 1000) x base rate x age factor x risk factor
+- Add-ons: accident cover +8%, critical illness +20%, return of premium +60%
+- Paying yearly is 5% cheaper than paying monthly
+- Return of premium is offered on plans with "Life" or "Term" in the name, for terms of 10 years or more. It returns what was paid for base cover and that option.
 
-### Agent Dashboard
-![Agent Dashboard](screenshots/Agent_Dashboard.PNG)
+Rates and percentages are sample values for demonstration. They live in `QuoteCalculator.java`.
 
-| Agent Customers | Agent Commission |
-|---|---|
-| ![Agent Customers](screenshots/Agent_Customer_page.PNG) | ![Agent Commission](screenshots/Agent_Commision_page.PNG) |
+To run the front end, serve the project folder (for example `python3 -m http.server 5500`) and open `http://localhost:5500`. Plans come from the Policy Types page in the admin area.
 
-### Customer Dashboard
-![Customer Dashboard](screenshots/Customer_Dashboard.PNG)
-
-| Available Policies | Policy Details |
-|---|---|
-| ![Customer Policies](screenshots/Customer_policies_pages.PNG) | ![Policy Details](screenshots/Cusotmer_policy_Details.PNG) |
-
-| Payment History | Claim Request |
-|---|---|
-| ![Customer Payment](screenshots/Csutomer_paymetn_page.PNG) | ![Claim Request](screenshots/Customer_claim_requesting_page.PNG) |
-
-![Claim Request Status](screenshots/Cusoomer_claim_request_status.PNG)
 ## Technology Stack
 
 | Component | Technologies |
@@ -71,9 +54,6 @@ An end-to-end Insurance Claims Management System built using **Java, Spring Boot
 | API Documentation | Swagger UI |
 | Testing | JUnit 5, Mockito, AssertJ, H2 |
 
-## Project Architecture
-
-
 ## Application Setup
 
 ### Prerequisites
@@ -83,7 +63,7 @@ Install the following:
 - Java JDK 21
 - Maven
 - MySQL Server
-- Python 3.10+
+- Python 3 (only to serve the front end)
 - Git
 - VS Code or IntelliJ IDEA
 
@@ -145,8 +125,6 @@ OpenAPI specification:
 `http://localhost:8080/v3/api-docs`
 
 
-`http://localhost:8000/docs`
-
 ## Testing
 
 The Spring Boot backend includes unit and integration tests using JUnit 5, Mockito, AssertJ, and H2.
@@ -168,10 +146,10 @@ mvn test
 
 ## Future Improvements
 
-- Expand automated testing and model evaluation.
+- Expand automated testing.
 - Add deployment using Docker.
 - Introduce CI/CD automation.
-- Improve monitoring and reporting for claim risk analysis.
+- Improve monitoring and claim reporting.
 
 ## Author
 
@@ -182,7 +160,7 @@ mvn test
 
 ---
 
-*Built as an end-to-end project combining backend development, database management, frontend development, application security, and machine learning.*
+*Built as an end-to-end project combining backend development, database management, frontend development and application security.*
 
 ## Admin login
 Set the `ADMIN_USERNAME` and `ADMIN_PASSWORD` environment variables before starting the backend.
