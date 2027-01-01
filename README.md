@@ -33,7 +33,7 @@ Demo mode uses made-up data stored in your browser (`js/demo.js`) and never call
 
 ![Premium calculator](screenshots/calculator.png)
 
-![Login](screenshots/login.png)
+![Login](screenshots/login.PNG)
 
 ## Premium calculator
 
