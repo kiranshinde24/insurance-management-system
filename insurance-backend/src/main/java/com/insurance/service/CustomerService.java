@@ -43,7 +43,7 @@ public class CustomerService {
         Customer c = Customer.builder()
                 .name(dto.getName())
                 .dob(dto.getDob() != null ? LocalDate.parse(dto.getDob()) : null)
-                .pan(dto.getPan() != null ? dto.getPan().toUpperCase() : null)
+                .pan(normalisePan(dto.getPan()))
                 .phone(dto.getPhone())
                 .email(dto.getEmail())
                 .city(dto.getCity())
@@ -59,13 +59,18 @@ public class CustomerService {
         Customer c = findById(id);
         c.setName(dto.getName());
         c.setDob(dto.getDob() != null ? LocalDate.parse(dto.getDob()) : c.getDob());
-        c.setPan(dto.getPan() != null ? dto.getPan().toUpperCase() : c.getPan());
+        c.setPan(dto.getPan() != null ? normalisePan(dto.getPan()) : c.getPan());
         c.setPhone(dto.getPhone());
         c.setEmail(dto.getEmail());
         c.setCity(dto.getCity());
         Customer saved = repo.save(c);
         log.info("Customer profile updated: id={}", saved.getId());
         return toDTO(saved);
+    }
+
+    /** PAN is unique in the database, so a missing one is stored as null rather than an empty string. */
+    private String normalisePan(String pan) {
+        return pan == null || pan.isBlank() ? null : pan.toUpperCase();
     }
 
     private Customer findById(Integer id) {

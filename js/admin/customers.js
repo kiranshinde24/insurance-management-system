@@ -84,7 +84,7 @@ async function saveCustomer(btn) {
   setButtonLoading(btn, true, "Saving...");
   var result = await apiPost("/admin/customers", body);
   setButtonLoading(btn, false);
-  if (result.error) { showToast(result.error, "#dc2626"); return; }
+  if (result.error) { showToast(result.message || result.error, "#dc2626"); return; }
 
   showToast("Customer added!");
   closeModal("modal");
