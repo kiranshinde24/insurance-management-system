@@ -67,14 +67,21 @@ footer{background:var(--ink);color:#c5d0ea;padding:40px 0;margin-top:80px}footer
 @media(max-width:860px){.two,.calc{grid-template-columns:1fr}.results{position:static}section{padding:56px 0}.shot{aspect-ratio:4/3;border-radius:80px 12px 12px 12px}header nav a:not(.btn){display:none}.cta{padding:28px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
-.cards{align-items:start}.card:hover{transform:translateY(-6px);box-shadow:0 18px 36px rgba(11,27,63,.14)}
-.card ul{padding-left:18px;margin:0 0 12px;color:var(--mu);font-size:.93rem}
-.more{border:0;padding:0}.more summary{color:var(--blue);list-style:none}.more summary::-webkit-details-marker{display:none}
-.more summary::after{content:"Read more"}.more[open] summary::after{content:"Read less"}
-.price-link{display:inline-block;margin:10px 0 12px;font-weight:800;text-decoration:none}
-
+.card{display:flex;flex-direction:column}.card:hover{transform:translateY(-6px);box-shadow:0 18px 36px rgba(11,27,63,.14)}
+.card div{flex:1;display:flex;flex-direction:column;align-items:flex-start;padding-bottom:18px}
+.readmore,.textbtn{border:0;background:none;padding:0;cursor:pointer;font:800 1rem 'Manrope',sans-serif;color:var(--blue)}
+.readmore{margin-top:auto}.readmore span{display:inline-block;transition:transform .2s}.readmore:hover span{transform:translateX(5px)}
+.pop{border:0;padding:0;border-radius:16px;width:min(460px,calc(100% - 32px));max-height:90vh;color:var(--ink);box-shadow:0 30px 80px rgba(11,27,63,.35)}
+.pop::backdrop{background:rgba(11,27,63,.65)}.pop[open]{animation:pop .3s ease}@keyframes pop{from{opacity:0;translate:0 18px}}
+.pop>div{padding:28px;border-top:6px solid var(--amber);display:flex;flex-wrap:wrap;gap:10px}.pop h2,.pop p,.pop ul,.pop>div>p{width:100%;margin:0 0 6px}
+.pop .btn{flex:1;text-align:center}.pop form{display:flex;flex:1}.pop form .textbtn{margin:6px auto 0}
+.pop ul{list-style:none;padding:0;margin-bottom:12px}.pop li{padding:8px 0;border-bottom:1px solid var(--ln)}.pop li::before{content:"✓";color:var(--blue);font-weight:800;margin-right:10px}
+.plan{width:min(780px,calc(100% - 32px))}.plan[open]{display:grid;grid-template-columns:300px 1fr}.plan>img{width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.plan h2{font-size:1.7rem}
+header nav .btn.demo-open{padding:9px 18px;background:none;color:var(--ink)}header nav .btn.demo-open:hover{background:var(--ink);color:#fff}
+[hidden]{display:none!important}
+@media(max-width:700px){.plan[open]{display:block}.plan>img{height:170px}}
 .foot{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:32px}.foot h3{color:#fff}.foot p{margin:0}
 @media(max-width:700px){.foot{grid-template-columns:1fr}}
-/* scroll effects (added by js/reveal.js) */
-.rv{opacity:0;transform:translateY(28px);transition:opacity .6s ease,transform .6s ease}.rv.in{opacity:1;transform:none}
-.progress{position:fixed;top:0;left:0;height:4px;width:100%;background:var(--amber);transform-origin:0 50%;transform:scaleX(0);z-index:200;pointer-events:none}
+.hero .acts .btn{padding-left:16px;padding-right:16px}
+#demoBox form{flex:none;width:100%}

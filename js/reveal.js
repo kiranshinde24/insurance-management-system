@@ -1,27 +1,27 @@
-// Fade-and-rise as content scrolls into view, plus a thin progress bar. Skipped if the visitor prefers less motion.
+// Content below the fold eases in as you reach it. Skipped if the visitor prefers less motion.
 (function () {
-  if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  var seen = new IntersectionObserver(function (entries) {
-    entries.filter(function (e) { return e.isIntersecting; }).forEach(function (e, i) {
-      var el = e.target;
-      seen.unobserve(el);
-      setTimeout(function () {
-        el.classList.add("in");
-        // remove both classes afterwards so hover and sticky styles behave normally
-        setTimeout(function () { el.classList.remove("rv", "in"); }, 700);
-      }, i * 90);
-    });
-  }, { threshold: 0.08 });
-  document.querySelectorAll("main h1, main h2, .hero p, .acts, .facts, .shot, .arch, .land, .why li, .cards > *, .calc, .steps li, main > section details:not(.more), .cta, .card:not(.cards > *), .form-card, .journey li, .auth > *, .pagehead .note, .foot > div")
-    .forEach(function (el) { el.classList.add("rv"); seen.observe(el); });
-
-  var bar = document.createElement("div");
-  bar.className = "progress";
-  document.body.appendChild(bar);
-  function move() {
-    var max = document.documentElement.scrollHeight - innerHeight;
-    bar.style.transform = "scaleX(" + (max > 0 ? scrollY / max : 0) + ")";
+  if (!("IntersectionObserver" in window) || !Element.prototype.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var ease = "cubic-bezier(.22,.8,.24,1)";
+  function rise(el, delay, distance) {
+    el.animate([{ opacity: 0, translate: "0 " + distance + "px" }, { opacity: 1, translate: "0 0" }],
+      { duration: 800, delay: delay, easing: ease, fill: "backwards" });
   }
-  addEventListener("scroll", move, { passive: true });
-  move();
+
+  // a single gentle entrance for the top of the page
+  document.querySelectorAll(".hero .w > *, .pagehead .w > *, .auth > *").forEach(function (el, i) { rise(el, i * 120, 16); });
+
+  var watch = new IntersectionObserver(function (entries) {
+    entries.filter(function (e) { return e.isIntersecting; }).forEach(function (e, i) {
+      watch.unobserve(e.target);
+      e.target.style.opacity = "";
+      rise(e.target, i * 110, 28);
+    });
+  }, { rootMargin: "0px 0px -60px 0px" });
+
+  document.querySelectorAll("main h2, .why li, .land, .cards > *, .calc, ol.steps li, main > section details, .cta, .page .card, .page .form-card, .foot > div")
+    .forEach(function (el) {
+      if (el.closest(".hero, .pagehead, .auth, dialog") || el.getBoundingClientRect().top < innerHeight) return;
+      el.style.opacity = "0";
+      watch.observe(el);
+    });
 })();

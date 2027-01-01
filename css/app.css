@@ -138,6 +138,3 @@ footer{background:var(--ink);color:#c5d0ea;padding:40px 0;margin-top:72px}footer
 
 .foot{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:32px}.foot h3{color:#fff}.foot p{margin:0}
 @media(max-width:700px){.foot{grid-template-columns:1fr}}
-/* scroll effects (added by js/reveal.js) */
-.rv{opacity:0;transform:translateY(28px);transition:opacity .6s ease,transform .6s ease}.rv.in{opacity:1;transform:none}
-.progress{position:fixed;top:0;left:0;height:4px;width:100%;background:var(--amber);transform-origin:0 50%;transform:scaleX(0);z-index:200;pointer-events:none}

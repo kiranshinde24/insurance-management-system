@@ -1,8 +1,5 @@
 // Login page — calls backend API
 
-// Coming back to this page leaves the demo, so the visitor can pick again
-if (localStorage.getItem("demo")) clearLogin();
-
 // README / portfolio links: login.html?demo=admin or ?demo=customer
 var _demo = new URLSearchParams(location.search).get("demo");
 if (_demo === "admin" || _demo === "customer") startDemo(_demo);

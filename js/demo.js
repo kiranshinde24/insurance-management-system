@@ -2,7 +2,7 @@
 // It never contacts the server, so a visitor can try everything without an account.
 (function () {
   var API_ROOT = "http://localhost:8080/api";
-  var KEY = "demoDb";
+  var KEY = "demoDb2";
 
   function day(monthsAgo, d) {
     var t = new Date(); t.setDate(1); t.setMonth(t.getMonth() - monthsAgo); t.setDate(d || 5);
@@ -19,7 +19,7 @@
       }),
       types: [
         { id: 1, name: "Health Insurance", desc: "Hospital and treatment costs", baseRate: 4, riskFactor: 1.1 },
-        { id: 2, name: "Motor Insurance", desc: "Cover for your vehicle", baseRate: 6, riskFactor: 1.2 },
+        { id: 2, name: "Car Insurance", desc: "Cover for your vehicle", baseRate: 6, riskFactor: 1.2 },
         { id: 3, name: "Home Insurance", desc: "House and belongings", baseRate: 1.5, riskFactor: 1 },
         { id: 4, name: "Term Life Insurance", desc: "Money for your family", baseRate: 2, riskFactor: 1 }
       ],
