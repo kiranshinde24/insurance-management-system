@@ -1,5 +1,8 @@
 // Customer registration — calls backend API
 
+// Registering leaves the demo
+if (localStorage.getItem("demo")) clearLogin();
+
 // Redirect already logged-in users
 if (localStorage.getItem("loggedIn")) {
   var _u = getLoggedInUser();

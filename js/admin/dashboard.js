@@ -1,6 +1,22 @@
 // Admin Dashboard — calls backend API
 requireRole("admin");
 
+function esc(text) {
+  var d = document.createElement("div");
+  d.textContent = text == null ? "-" : text;
+  return d.innerHTML;
+}
+
+async function loadPipeline() {
+  var data = await apiGet("/admin/claims?page=0&size=10000");
+  if (!data) return;
+  var list = Array.isArray(data) ? data : data.content;
+  document.getElementById("pipeline").innerHTML = ["Pending", "Under review", "Approved", "Rejected"].map(function (s) {
+    var n = list.filter(function (c) { return c.status === s; }).length;
+    return "<li class='" + (n ? "on" : "") + "'><b>" + n + "</b><span>" + s + "</span></li>";
+  }).join("");
+}
+
 async function loadDashboard() {
   showStatsSkeleton([
     "totalCustomers", "totalPolicies", "totalClaims", "activePolicies", "pendingClaims"
@@ -23,10 +39,10 @@ async function loadDashboard() {
   recentPolicies.forEach(function (policy) {
     tableHTML += `
       <tr>
-        <td><b>${policy.polno}</b></td>
-        <td>${policy.customerName || "-"}</td>
-        <td>₹${policy.premium}</td>
-        <td>${policy.status}</td>
+        <td><b>${esc(policy.polno)}</b></td>
+        <td>${esc(policy.customerName || "-")}</td>
+        <td>₹${Number(policy.premium).toLocaleString("en-IN")}</td>
+        <td>${badge(policy.status)}</td>
       </tr>
     `;
   });
@@ -41,21 +57,17 @@ async function loadDashboard() {
 }
 
 // ===== CHARTS (Chart.js) =====
-var charts = {}; // keeps references so we can destroy/redraw on theme change
+var charts = {}; // keeps references so we can destroy/redraw
 
 function chartTheme() {
-  var dark = document.body.classList.contains("dark");
-  return {
-    text: dark ? "#cbd5e1" : "#475569",
-    grid: dark ? "#243044" : "#f1f5f9"
-  };
+  return { text: "#56627d", grid: "#eaf1ff" };
 }
 
 function renderCharts(data) {
   if (typeof Chart === "undefined") return; // Chart.js failed to load — skip charts gracefully
 
   var theme = chartTheme();
-  Chart.defaults.font.family = "Inter, sans-serif";
+  Chart.defaults.font.family = "Manrope, sans-serif";
   Chart.defaults.color = theme.text;
 
   var policiesSoldTrend = data.policiesSoldTrend || [];
@@ -69,7 +81,7 @@ function renderCharts(data) {
     datasets: [{
       label: "Policies Sold",
       data: policiesSoldTrend.map(function (p) { return p.count; }),
-      backgroundColor: "#2563eb",
+      backgroundColor: "#1f4fd8",
       borderRadius: 6,
       maxBarThickness: 34
     }]
@@ -81,12 +93,12 @@ function renderCharts(data) {
     datasets: [{
       label: "Claims Filed",
       data: claimsTrend.map(function (p) { return p.count; }),
-      borderColor: "#f59e0b",
-      backgroundColor: "rgba(245,158,11,0.15)",
+      borderColor: "#ffb547",
+      backgroundColor: "rgba(255,181,71,0.2)",
       tension: 0.35,
       fill: true,
       pointRadius: 4,
-      pointBackgroundColor: "#f59e0b"
+      pointBackgroundColor: "#ffb547"
     }]
   }, theme);
 
@@ -133,17 +145,5 @@ function drawChart(canvasId, type, chartData, theme, isCurrency) {
   });
 }
 
-// Redraw charts with updated colors whenever the theme toggle is used
-var themeToggleBtn = document.getElementById("themeToggle");
-if (themeToggleBtn) {
-  themeToggleBtn.addEventListener("click", function () {
-    // common.js flips body.dark before/after this listener depending on load order,
-    // so re-read theme on next tick to be safe
-    setTimeout(function () {
-      var lastData = window.__lastDashboardData;
-      if (lastData) renderCharts(lastData);
-    }, 0);
-  });
-}
-
+loadPipeline();
 loadDashboard();

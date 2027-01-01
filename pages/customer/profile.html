@@ -5,43 +5,26 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Profile | Insurance</title>
-
-  <link rel="stylesheet" href="../../css/dashboard.css">
-  <link rel="stylesheet" href="../../css/common.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <link rel="stylesheet" href="../../css/ui.css">
+  <link rel="icon" href="../../assets/logo.svg">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&display=swap">
+  <link rel="stylesheet" href="../../css/app.css">
 </head>
 
 <body>
 
-  <nav class="navbar">
-    <a class="nav-logo" href="../../index.html">
-      <div class="nav-logo-icon">IN</div>
-      <span class="nav-logo-text">In<span>Surance</span></span>
-    </a>
-    <div class="nav-links">
-      <a href="dashboard.html">Dashboard</a>
-      <a href="my-policies.html">My Policies</a>
-      <a href="my-claims.html">My Claims</a>
-      <a href="profile.html" class="active">Profile</a>
-    </div>
-    <div class="nav-right">
-      <button id="themeToggle" class="btn-theme-toggle" aria-label="Toggle Dark/Light Theme">Light</button>
-      <div class="nav-user">
-        <div class="nav-avatar" id="nav-avatar">CU</div>
-        <span id="nav-username">Customer</span>
-      </div>
-      <button class="btn-logout" onclick="logout()">Logout</button>
-    </div>
-  </nav>
+  <header class="top w">
+    <a class="logo" href="../../index.html"><img src="../../assets/logo.svg" alt="">InSurance</a>
+    <nav class="menu" aria-label="Main"><a href="dashboard.html">Dashboard</a><a href="my-policies.html">My Policies</a><a href="my-claims.html">My Claims</a><a href="profile.html" class=active>Profile</a></nav>
+    <div class="who"><span class="avatar" id="nav-avatar">CU</span><span id="nav-username">Customer</span><button class="btn line btn-sm" onclick="logout()">Log out</button></div>
+  </header>
 
-  <div class="page">
-    <div class="page-header">
-      <div>
-        <h1>Profile</h1>
-        <p>Update your personal details anytime.</p>
-      </div>
-    </div>
+  <main>
+  <section class="pagehead tint"><div class="w">
+      <div><h1>Profile</h1><p>Update your personal details anytime.</p></div>
+      <img class="arch" src="../../assets/phone.jpg" alt="">
+    </div></section>
+  <div class="page w">
+    
 
     <div class="form-card">
       <div class="form-grid">
@@ -77,7 +60,10 @@
       <button class="btn btn-primary" onclick="saveProfile(this)">Save Profile</button>
     </div>
   </div>
+  </main>
+  <footer><div class="w">Demonstration project by Kiran Shinde. Java, Spring Boot and MySQL. <a href="../../index.html">Home page</a></div></footer>
 
+  <script src="../../js/demo.js"></script>
   <script src="../../js/common.js"></script>
   <script src="../../js/customer/customer-profile.js"></script>
 <script src="../../js/app.js"></script>

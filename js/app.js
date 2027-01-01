@@ -1,44 +1,25 @@
 // Shared UI extras for every page. Uses only what is already on screen.
 (function () {
   var here = location.pathname.split("/").pop();
-  var base = document.currentScript.src.replace(/js\/app\.js.*/, "");
   function el(tag, cls, html) { var e = document.createElement(tag); e.className = cls; e.innerHTML = html || ""; return e; }
-  function img(n) { return "<img src='" + base + "assets/" + n + ".svg' alt=''>"; }
 
-  var login = document.querySelector(".login-page");
-  if (login) { var art = el("img", "login-art"); art.src = base + "assets/hero.svg"; art.alt = ""; login.prepend(art); return; }
-
-  var page = document.querySelector(".page");
-  var nav = document.querySelector(".nav-links");
-  if (!page || !nav) return;
+  if (localStorage.getItem("demo")) {
+    var admin = location.pathname.indexOf("/admin/") > -1;
+    var bar = el("div", "demobar", "<div class='w'><span>Demo mode: sample data, saved only in this browser.</span>" +
+      "<button type='button'>View as " + (admin ? "customer" : "staff") + "</button><button type='button'>Reset data</button><button type='button'>Exit demo</button></div>");
+    var b = bar.querySelectorAll("button");
+    b[0].onclick = function () { startDemo(admin ? "customer" : "admin"); };
+    b[1].onclick = function () { resetDemo(); };
+    b[2].onclick = function () { logout(); };
+    document.body.prepend(bar);
+  }
   var admin = location.pathname.indexOf("/admin/") > -1;
 
-  var info = {
-    "dashboard.html": admin ? ["Operations overview", "See what needs attention.", "claim"] : ["Your cover, in one place", "Track policies and claims.", "life"],
-    "claims.html": ["Claims desk", "Review, decide and keep a record.", "claim"],
-    "my-claims.html": ["Your claims", "Follow every stage.", "claim"],
-    "policies.html": ["Policies", "Issue cover and check premiums.", "life"],
-    "my-policies.html": ["Your policies", "Open any policy as a digital card.", "life"],
-    "customers.html": ["Customers", "Find and manage policy holders.", "home"],
-    "policy-types.html": ["Insurance products", "The cover you offer.", "health"],
-    "profile.html": ["Your profile", "Keep your details up to date.", "home"]
-  }[here];
-  if (info && !(here === "dashboard.html" && !admin && document.querySelector(".hero-x"))) {
-    var links = admin ? "<a href='claims.html'>Review claims</a><a href='policies.html'>Policies</a>"
-      : "<a href='my-claims.html'>File a claim</a><a href='my-policies.html'>My policies</a>";
-    links = links.replace(new RegExp("<a href='" + here.replace(".", "\\.") + "'>[^<]*</a>"), ""); // no link to the current page
-    page.prepend(el("div", "hero-x", "<div><h2>" + info[0] + "</h2><p>" + info[1] + "</p>" + links + "</div>" + img(info[2])));
-  }
-
-  var dock = el("nav", "dock");
-  nav.querySelectorAll("a").forEach(function (a) { dock.appendChild(a.cloneNode(true)); });
-  document.body.appendChild(dock);
-
-  document.querySelectorAll("table").forEach(function (table) {
-    table.classList.add("grid");
+  if (here !== "dashboard.html") document.querySelectorAll("table").forEach(function (table) {
     var pageNo = 0, size = 10, paged = !document.getElementById("next-page");
     var heads = Array.prototype.map.call(table.querySelectorAll("th"), function (h) { return h.textContent.trim(); });
-    var tools = el("div", "tools", "<input placeholder='Search this page'>" + (admin ? "<button type='button'>Export CSV</button>" : ""));
+    var serverSearch = !!document.getElementById("search");
+    var tools = el("div", "tools", (serverSearch ? "" : "<input placeholder='Search this page' aria-label='Search this page'>") + (admin ? "<button type='button'>Export CSV</button>" : ""));
     table.parentNode.insertBefore(tools, table);
     var search = tools.querySelector("input");
     if (here === "my-policies.html") table.querySelector("thead tr").appendChild(el("th", "", "Card"));
@@ -47,7 +28,7 @@
     var pager = el("div", "tools pager", "<button type='button'>Previous</button><span></span><button type='button'>Next</button>");
     if (paged) table.parentNode.insertBefore(pager, table.nextSibling);
     function filter() {
-      var q = search.value.toLowerCase();
+      var q = search ? search.value.toLowerCase() : "";
       var found = rows().filter(function (r) {
         r.style.display = "none";
         return r.textContent.toLowerCase().indexOf(q) > -1;
@@ -75,7 +56,7 @@
       });
       filter();
     }
-    search.oninput = function () { pageNo = 0; filter(); };
+    if (search) search.oninput = function () { pageNo = 0; filter(); };
     new MutationObserver(label).observe(table.querySelector("tbody") || table, { childList: true });
     label();
 
@@ -97,7 +78,7 @@
   });
 
   function showCard(row) {
-    var box = el("div", "idcard", "<div><h3 style='color:#fff'>InSurance · Digital card</h3></div>");
+    var box = el("div", "idcard", "<div><h3>InSurance · Digital card</h3></div>");
     row.querySelectorAll("td").forEach(function (td) {
       if (td.querySelector("button")) return;
       var line = el("p", "", "<span></span><b></b>");

@@ -6,66 +6,37 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Customers | Insurance</title>
-
-  <!-- Stylesheets -->
-  <link rel="stylesheet" href="../../css/customers.css">
-  <link rel="stylesheet" href="../../css/common.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <link rel="stylesheet" href="../../css/ui.css">
+  <link rel="icon" href="../../assets/logo.svg">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&display=swap">
+  <link rel="stylesheet" href="../../css/app.css">
 </head>
 
 <body>
 
   <!-- Navbar -->
-  <nav class="navbar">
-
-    <!-- Logo -->
-    <a class="nav-logo" href="../../index.html">
-      <div class="nav-logo-icon">IN</div>
-      <span class="nav-logo-text">In<span>Surance</span></span>
-    </a>
-
-    <!-- Navigation Links -->
-    <div class="nav-links">
-      <a href="dashboard.html">Dashboard</a>
-      <a href="customers.html" class="active">Customers</a>
-      <a href="policy-types.html">Policy Types</a>
-      <a href="policies.html">Policies</a>
-      <a href="claims.html">Claims</a>
-    </div>
-
-    <!-- User Info and Logout -->
-    <div class="nav-right">
-      <button id="themeToggle" class="btn-theme-toggle" aria-label="Toggle Dark/Light Theme">Light</button>
-      <div class="nav-user">
-        <div class="nav-avatar">AD</div>
-        <div>Admin</div>
-      </div>
-      <button onclick="logout()" class="btn-logout">Logout</button>
-    </div>
-
-  </nav>
+  <header class="top w">
+    <a class="logo" href="../../index.html"><img src="../../assets/logo.svg" alt="">InSurance</a>
+    <nav class="menu" aria-label="Main"><a href="dashboard.html">Dashboard</a><a href="customers.html" class=active>Customers</a><a href="policy-types.html">Policy Types</a><a href="policies.html">Policies</a><a href="claims.html">Claims</a></nav>
+    <div class="who"><span class="avatar">AD</span><span>Admin</span><button class="btn line btn-sm" onclick="logout()">Log out</button></div>
+  </header>
 
   <!-- Main Page -->
-  <div class="page">
+  <main>
+  <section class="pagehead tint"><div class="w">
+      <div><h1>Customers</h1><p>Manage all insured customer profiles</p></div>
+      <img class="arch" src="../../assets/consultation.jpg" alt="">
+    </div></section>
+  <div class="page w">
 
     <!-- Page Header -->
-    <div class="page-header">
-      <div class="page-header-left">
-        <h1> Customers</h1>
-        <p>Manage all insured customer profiles</p>
-      </div>
-
-      <!-- Search Bar -->
-      <div class="bar">
-        <input 
+    
+    <div class="card">
+    <div class="bar"><input 
           type="text" 
           id="search" 
           placeholder="Search name, PAN or phone..." 
           oninput="currentPage = 0; loadTable()"
-        >
-      </div>
-    </div>
+        ></div>
 
     <!-- Table Section -->
     <div class="table-wrap">
@@ -100,6 +71,8 @@
     </div>
 
   </div>
+  </main>
+  <footer><div class="w">Demonstration project by Kiran Shinde. Java, Spring Boot and MySQL. <a href="../../index.html">Home page</a></div></footer>
 
   <!-- Modal for Add/Edit Customer -->
   <div class="overlay" id="modal">
@@ -170,6 +143,7 @@
   <div id="toast"></div>
 
   <!-- Scripts -->
+  <script src="../../js/demo.js"></script>
   <script src="../../js/common.js"></script>
   <script src="../../js/admin/customers.js"></script>
 

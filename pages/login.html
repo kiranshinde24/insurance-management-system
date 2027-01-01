@@ -6,28 +6,24 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Login | Insurance</title>
-
-  <!-- Stylesheets -->
-  <link rel="stylesheet" href="../css/login.css">
-  <link rel="stylesheet" href="../css/common.css">
-  <link rel="stylesheet" href="../css/ui.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="icon" href="../assets/logo.svg">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&display=swap">
+  <link rel="stylesheet" href="../css/app.css">
 </head>
 
 <body>
 
-  <div class="login-page">
+  <header class="top w"><a class="logo" href="../index.html"><img src="../assets/logo.svg" alt="">InSurance</a><a class="btn line btn-sm" href="../index.html">Back to home</a></header>
+  <main><div class="auth w">
     <div class="login-card">
-
-      <a class="login-back" href="../index.html">← Back to InSurance</a>
-
-      <!-- Brand -->
-      <div class="login-brand">
-        <div class="login-brand-icon">IN</div>
-        <span class="login-brand-name">In<span>surance</span></span>
+      <div class="demo">
+        <h3>Just looking? Try the demo</h3>
+        <p>No account needed. Sample data stays in your browser.</p>
+        <div class="acts"><button type="button" class="btn" onclick="startDemo('customer')">Demo as customer</button><button type="button" class="btn" onclick="startDemo('admin')">Demo as staff</button></div>
       </div>
+      
 
-      <h2>Welcome back</h2>
+      <h1>Welcome back</h1>
       <p class="sub">Sign in to your Insurance account</p>
 
       <!-- Error -->
@@ -66,9 +62,12 @@
       </p>
 
     </div>
-  </div>
+    <img class="arch" src="../assets/consultation.jpg" alt="">
+  </div></main>
+  <footer><div class="w">Demonstration project by Kiran Shinde. Java, Spring Boot and MySQL. <a href="../index.html">Home page</a></div></footer>
 
   <!-- Scripts -->
+  <script src="../js/demo.js"></script>
   <script src="../js/common.js"></script>
   <script src="../js/login.js"></script>
 

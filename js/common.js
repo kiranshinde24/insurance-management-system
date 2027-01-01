@@ -17,6 +17,7 @@ function getRefreshToken() {
 // Called after login/register/refresh — stores both the short-lived access token
 // and the refresh token used to silently renew it.
 function setTokens(token, refreshToken) {
+  localStorage.removeItem("demo"); // a real sign-in ends demo mode
   localStorage.setItem("token", token);
   if (refreshToken) localStorage.setItem("refreshToken", refreshToken);
 }
@@ -37,6 +38,7 @@ function clearLogin() {
   localStorage.removeItem("loggedInUser");
   localStorage.removeItem("token");
   localStorage.removeItem("refreshToken");
+  localStorage.removeItem("demo");
 }
 
 // ============================================================
@@ -260,14 +262,14 @@ function showToast(msg, color) {
     document.body.appendChild(t);
   }
   t.textContent = msg;
-  t.style.background = color || "#2563eb";
+  t.style.background = color || "#0b1b3f";
   t.style.color = "white";
   t.style.display = "block";
   t.style.position = "fixed";
   t.style.bottom = "24px";
   t.style.right = "24px";
   t.style.padding = "14px 18px";
-  t.style.borderRadius = "14px";
+  t.style.borderRadius = "8px";
   t.style.boxShadow = "0 16px 40px rgba(15,23,42,0.18)";
   t.style.zIndex = "999";
   t.style.fontSize = "14px";
@@ -344,31 +346,3 @@ function badge(status) {
   return "<span class='badge " + cls + "'>" + status + "</span>";
 }
 
-// ============================================================
-// THEME TOGGLE (unchanged)
-// ============================================================
-var themeToggleBtn = document.getElementById("themeToggle");
-var body = document.body;
-
-function updateThemeToggle() {
-  if (!themeToggleBtn) return;
-  var nextTheme = body.classList.contains("dark") ? "light" : "dark";
-  var label = themeToggleBtn.querySelector(".switch-label");
-  if (label) label.textContent = body.classList.contains("dark") ? "Dark" : "Light";
-  else themeToggleBtn.textContent = body.classList.contains("dark") ? "Light" : "Dark";
-  themeToggleBtn.setAttribute("aria-label", "Switch to " + nextTheme + " theme");
-  themeToggleBtn.setAttribute("aria-pressed", String(body.classList.contains("dark")));
-}
-
-var savedTheme = localStorage.getItem("theme");
-if (savedTheme === "dark") body.classList.add("dark");
-if (savedTheme === "light") body.classList.remove("dark");
-updateThemeToggle();
-
-if (themeToggleBtn) {
-  themeToggleBtn.addEventListener("click", function () {
-    body.classList.toggle("dark");
-    localStorage.setItem("theme", body.classList.contains("dark") ? "dark" : "light");
-    updateThemeToggle();
-  });
-}

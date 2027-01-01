@@ -21,6 +21,12 @@ An end-to-end Insurance Claims Management System built using **Java, Spring Boot
 - Track claim status and approved amounts.
 
 
+## Try the demo (no account, no server)
+
+Open the login page and choose **Demo as customer** or **Demo as staff**. You can also link straight to it with `pages/login.html?demo=customer` or `pages/login.html?demo=admin`.
+
+Demo mode uses made-up data stored in your browser (`js/demo.js`) and never calls the server. The home page price calculator still needs the backend.
+
 ## Screenshots
 
 ![Home page](screenshots/home.png)
