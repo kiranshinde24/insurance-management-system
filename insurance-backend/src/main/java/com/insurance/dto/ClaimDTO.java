@@ -3,6 +3,7 @@ package com.insurance.dto;
 import jakarta.validation.constraints.*;
 import lombok.*;
 import java.math.BigDecimal;
+import java.util.List;
 
 @Data
 @NoArgsConstructor
@@ -32,4 +33,5 @@ public class ClaimDTO {
     private String customerName;
     private String policyType;
     private Long version;
+    private List<ClaimAttachmentDTO> attachments;
 }

@@ -1,6 +1,7 @@
 package com.insurance.service;
 
 import com.insurance.dto.ClaimDTO;
+import com.insurance.dto.ClaimAttachmentDTO;
 import com.insurance.exception.BadRequestException;
 import com.insurance.exception.ConflictException;
 import com.insurance.exception.ForbiddenException;
@@ -10,6 +11,7 @@ import com.insurance.repository.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -26,17 +28,20 @@ public class ClaimService {
     private final CustomerRepository customerRepo;
     private final PolicyTypeRepository typeRepo;
     private final ClaimStatusHistoryRepository historyRepo;
+    private final ClaimAttachmentRepository attachmentRepo;
 
     public ClaimService(ClaimRepository repo,
                         PolicyRepository policyRepo,
                         CustomerRepository customerRepo,
                         PolicyTypeRepository typeRepo,
-                        ClaimStatusHistoryRepository historyRepo) {
+                        ClaimStatusHistoryRepository historyRepo,
+                        ClaimAttachmentRepository attachmentRepo) {
         this.repo = repo;
         this.policyRepo = policyRepo;
         this.customerRepo = customerRepo;
         this.typeRepo = typeRepo;
         this.historyRepo = historyRepo;
+        this.attachmentRepo = attachmentRepo;
     }
 
     public List<ClaimDTO> getAll() {
@@ -76,7 +81,7 @@ public class ClaimService {
 
     /** Customer raises a new claim on their own policy. */
     @Transactional
-    public ClaimDTO create(ClaimDTO dto, Integer custId) {
+    public ClaimDTO create(ClaimDTO dto, Integer custId, MultipartFile[] documents) {
         if (dto.getPolId() == null) throw new BadRequestException("Policy is required");
         if (dto.getAmount() == null) throw new BadRequestException("Claim amount is required");
         if (dto.getDate() == null) throw new BadRequestException("Claim date is required");
@@ -102,9 +107,45 @@ public class ClaimService {
                 .build();
 
         Claim saved = repo.save(claim);
+        saveDocuments(saved.getId(), documents);
         record(saved, "customer:" + custId);
         log.info("Claim created: id={}, polId={}, amount={}", saved.getId(), saved.getPolId(), saved.getAmount());
         return toDTO(saved);
+    }
+
+    private void saveDocuments(Integer claimId, MultipartFile[] documents) {
+        if (documents == null || documents.length == 0) return;
+        if (documents.length > 5) throw new BadRequestException("You can upload at most 5 documents");
+        for (MultipartFile file : documents) {
+            if (file == null || file.isEmpty()) throw new BadRequestException("Uploaded documents cannot be empty");
+            if (file.getSize() > 10 * 1024 * 1024) throw new BadRequestException("Each document must be 10 MB or smaller");
+            String type = file.getContentType() == null ? "" : file.getContentType().toLowerCase();
+            if (!type.equals("image/jpeg") && !type.equals("image/png") && !type.equals("application/pdf"))
+                throw new BadRequestException("Only JPG, PNG, and PDF documents are allowed");
+            try {
+                attachmentRepo.save(ClaimAttachment.builder()
+                        .claimId(claimId)
+                        .fileName(file.getOriginalFilename() == null ? "document" : file.getOriginalFilename())
+                        .contentType(type)
+                        .fileSize(file.getSize())
+                        .fileData(file.getBytes())
+                        .build());
+            } catch (java.io.IOException e) {
+                throw new BadRequestException("Could not read an uploaded document");
+            }
+        }
+    }
+
+    public ClaimAttachment getAttachmentForAdmin(Integer claimId, Integer attachmentId) {
+        findById(claimId);
+        return attachmentRepo.findByIdAndClaimId(attachmentId, claimId)
+                .orElseThrow(() -> new ResourceNotFoundException("Claim document not found"));
+    }
+
+    public ClaimAttachment getAttachmentForCustomer(Integer claimId, Integer attachmentId, Integer custId) {
+        getHistoryForCustomer(claimId, custId);
+        return attachmentRepo.findByIdAndClaimId(attachmentId, claimId)
+                .orElseThrow(() -> new ResourceNotFoundException("Claim document not found"));
     }
 
     /** Admin starts reviewing a pending claim */
@@ -120,7 +161,7 @@ public class ClaimService {
     }
 
     @Transactional
-    public ClaimDTO approve(Integer id, BigDecimal approvedAmount, Long expectedVersion) {
+    public ClaimDTO approve(Integer id, BigDecimal approvedAmount, String reason, Long expectedVersion) {
         if (approvedAmount == null || approvedAmount.compareTo(BigDecimal.ZERO) <= 0)
             throw new BadRequestException("Valid approved amount is required");
 
@@ -129,11 +170,17 @@ public class ClaimService {
         requireStatus(claim, "Under review");
         if (approvedAmount.compareTo(claim.getAmount()) > 0)
             throw new BadRequestException("Approved amount cannot exceed the claimed amount");
+        boolean reduced = approvedAmount.compareTo(claim.getAmount()) < 0;
+        String cleanReason = reason == null ? null : reason.trim();
+        if (reduced && (cleanReason == null || cleanReason.isEmpty()))
+            throw new BadRequestException("A reason is required when approving less than the requested amount");
+        if (cleanReason != null && cleanReason.length() > 500)
+            throw new BadRequestException("Approval reason must be at most 500 characters");
 
         claim.setApprovedAmount(approvedAmount);
         claim.setStatus("Approved");
         Claim saved = repo.save(claim);
-        record(saved, "admin");
+        record(saved, "admin", cleanReason);
         log.info("Claim approved: id={}, approvedAmount={}", saved.getId(), approvedAmount);
         return toDTO(saved);
     }
@@ -206,6 +253,10 @@ public class ClaimService {
                 .customerName(customerName)
                 .policyType(typeName)
                 .version(c.getVersion())
+                .attachments(attachmentRepo.findByClaimIdOrderByIdAsc(c.getId()).stream()
+                        .map(a -> ClaimAttachmentDTO.builder().id(a.getId()).fileName(a.getFileName())
+                                .contentType(a.getContentType()).fileSize(a.getFileSize()).build())
+                        .collect(Collectors.toList()))
                 .build();
     }
 }

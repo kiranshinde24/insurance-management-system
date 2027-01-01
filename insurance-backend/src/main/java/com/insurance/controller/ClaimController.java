@@ -3,8 +3,11 @@ package com.insurance.controller;
 import com.insurance.dto.ClaimDTO;
 import com.insurance.exception.BadRequestException;
 import com.insurance.model.ClaimStatusHistory;
+import com.insurance.model.ClaimAttachment;
 import com.insurance.service.ClaimService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.security.core.Authentication;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
@@ -12,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/api")
@@ -50,8 +54,9 @@ public class ClaimController {
     public ResponseEntity<?> approve(@PathVariable Integer id,
                                      @RequestBody Map<String, Object> body) {
         BigDecimal amount = parseAmount(body.get("approvedAmount"));
+        String reason = body.get("reason") == null ? null : body.get("reason").toString();
         Long version = parseVersion(body);
-        return ResponseEntity.ok(service.approve(id, amount, version));
+        return ResponseEntity.ok(service.approve(id, amount, reason, version));
     }
 
     /** Admin rejects a claim: PUT /api/admin/claims/{id}/reject  body: { "reason": "...", "version": 1 } */
@@ -111,10 +116,33 @@ public class ClaimController {
         return service.getHistoryForCustomer(id, custId);
     }
 
-    @PostMapping(value = "/customer/claims", consumes = "application/json")
-    public ResponseEntity<?> customerCreate(@Valid @RequestBody ClaimDTO dto, Authentication auth) {
+    @PostMapping(value = "/customer/claims", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<?> customerCreate(@Valid @RequestPart("claim") ClaimDTO dto,
+                                            @RequestPart(value = "documents", required = false) MultipartFile[] documents,
+                                            Authentication auth) {
         Integer custId = (Integer) auth.getCredentials();
-        return ResponseEntity.ok(service.create(dto, custId));
+        return ResponseEntity.ok(service.create(dto, custId, documents));
+    }
+
+    @GetMapping("/admin/claims/{claimId}/attachments/{attachmentId}")
+    public ResponseEntity<byte[]> adminAttachment(@PathVariable Integer claimId, @PathVariable Integer attachmentId) {
+        return attachmentResponse(service.getAttachmentForAdmin(claimId, attachmentId));
+    }
+
+    @GetMapping("/customer/claims/{claimId}/attachments/{attachmentId}")
+    public ResponseEntity<byte[]> customerAttachment(@PathVariable Integer claimId, @PathVariable Integer attachmentId,
+                                                      Authentication auth) {
+        Integer custId = (Integer) auth.getCredentials();
+        return attachmentResponse(service.getAttachmentForCustomer(claimId, attachmentId, custId));
+    }
+
+    private ResponseEntity<byte[]> attachmentResponse(ClaimAttachment attachment) {
+        MediaType mediaType;
+        try { mediaType = MediaType.parseMediaType(attachment.getContentType()); }
+        catch (Exception e) { mediaType = MediaType.APPLICATION_OCTET_STREAM; }
+        return ResponseEntity.ok().contentType(mediaType)
+                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + attachment.getFileName().replace("\"", "") + "\"")
+                .body(attachment.getFileData());
     }
 
 }

@@ -26,6 +26,17 @@ ALTER TABLE Claim
     ADD COLUMN IF NOT EXISTS Approved_Amount DECIMAL(10,2),
     ADD COLUMN IF NOT EXISTS Attachment LONGTEXT;
 
+-- ===== Claim document uploads =====
+CREATE TABLE IF NOT EXISTS Claim_Attachment (
+    ID INT AUTO_INCREMENT PRIMARY KEY,
+    Claim_ID INT NOT NULL,
+    File_Name VARCHAR(255) NOT NULL,
+    Content_Type VARCHAR(100) NOT NULL,
+    File_Size BIGINT NOT NULL,
+    File_Data LONGBLOB NOT NULL,
+    CONSTRAINT FK_Claim_Attachment_Claim FOREIGN KEY (Claim_ID) REFERENCES Claim(Claim_ID)
+);
+
 -- ===== Policy_Type table additions =====
 -- Base_Rate and Risk_Factor drive the automatic premium calculation engine
 ALTER TABLE Policy_Type

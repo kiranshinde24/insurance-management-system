@@ -23,10 +23,10 @@ Six production-style features have been added on top of the original CRUD backen
    `PageResponse { content, page, size, totalElements, totalPages }`. Omit both params to get
    the original plain list (fully backward compatible).
 6. **Real File Storage for Claim Attachments** — `POST /api/customer/claims` now also accepts
-   `multipart/form-data` (fields: `polId`, `amount`, `date`, `description`, `file`). The file is
-   saved to `uploads/claims/` on disk and served back at `/uploads/claims/<name>`, instead of
-   being stored as a base64 blob in the database. The original JSON/base64 body still works
-   for backward compatibility.
+   `multipart/form-data` with a JSON `claim` part and optional repeated `documents` parts. Up to
+   five JPG, PNG, or PDF files are saved to `uploads/claims/` on disk and exposed through the
+   authenticated attachment endpoints. The original JSON/base64 body remains supported for
+   backward compatibility.
 
 ### Setup for the new features
 - **Database**: run the updated `db-migration.sql` — it now also adds `Sum_Assured` to `Policy`
@@ -43,7 +43,7 @@ Six production-style features have been added on top of the original CRUD backen
 ---
 
 ## Tech Stack
-- **Java 17** + **Spring Boot 3.2**
+- **Java 21** + **Spring Boot 3.3.5**
 - **Spring Security** + **JWT** (stateless auth)
 - **Spring Data JPA** + **MySQL**
 - **Lombok** (boilerplate reduction)
