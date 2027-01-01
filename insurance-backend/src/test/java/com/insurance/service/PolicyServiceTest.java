@@ -71,7 +71,6 @@ class PolicyServiceTest {
                         .termYears(new BigDecimal("1.000000"))
                         .premium(new BigDecimal("123.45"))
                         .build());
-        when(repo.findMaxPolno()).thenReturn(null);
         when(repo.save(any(Policy.class))).thenAnswer(inv -> {
             Policy p = inv.getArgument(0);
             p.setId(1);
@@ -82,6 +81,7 @@ class PolicyServiceTest {
 
         assertThat(saved.getPremium()).isEqualByComparingTo("123.45");
         assertThat(saved.getStatus()).isEqualTo("Active");
+        assertThat(saved.getPolno()).isEqualTo("POL-001");
     }
 
     @Test
@@ -96,7 +96,6 @@ class PolicyServiceTest {
 
         when(customerRepo.findById(1)).thenReturn(Optional.of(sampleCustomer()));
         when(typeRepo.findById(2)).thenReturn(Optional.of(sampleType()));
-        when(repo.findMaxPolno()).thenReturn(null);
         when(repo.save(any(Policy.class))).thenAnswer(inv -> {
             Policy p = inv.getArgument(0);
             p.setId(1);
@@ -156,23 +155,18 @@ class PolicyServiceTest {
     }
 
     @Test
-    @DisplayName("generatePolno starts numbering at POL-001 when no policies exist yet")
-    void generatePolno_noExistingPolicies_startsAtOne() {
-        when(repo.findMaxPolno()).thenReturn(null);
-
-        String polno = service.generatePolno();
-
-        assertThat(polno).isEqualTo("POL-001");
+    @DisplayName("generatePolno builds the number from the database ID")
+    void generatePolno_usesId() {
+        assertThat(service.generatePolno(8)).isEqualTo("POL-008");
     }
 
     @Test
-    @DisplayName("generatePolno increments from the highest existing policy number")
-    void generatePolno_existingPolicies_incrementsFromMax() {
-        when(repo.findMaxPolno()).thenReturn("POL-007");
+    @DisplayName("generatePolno skips a number an older record already holds")
+    void generatePolno_numberTaken_movesOn() {
+        when(repo.existsByPolno("POL-008")).thenReturn(true);
+        when(repo.existsByPolno("POL-009")).thenReturn(false);
 
-        String polno = service.generatePolno();
-
-        assertThat(polno).isEqualTo("POL-008");
+        assertThat(service.generatePolno(8)).isEqualTo("POL-009");
     }
 
     @Test

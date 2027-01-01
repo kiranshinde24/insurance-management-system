@@ -142,8 +142,17 @@
       if (method === "GET") return isType ? list : page(policies.filter(function (p) {
         return matches(q, p.polno + " " + p.customerName) && (!q.get("status") || p.status === q.get("status"));
       }), q);
-      if (method === "POST") { list.push(Object.assign({ id: nextId(list) }, body)); return body; }
-      if (method === "PUT") return Object.assign(find(list, m[2]), body);
+      if (method === "POST") {
+        var item = Object.assign({ id: nextId(list) }, body);
+        if (!isType) { // never reuse a number, even after a delete
+          db.lastPolicy = Math.max(db.lastPolicy || 0, item.id - 1) + 1;
+          item.id = db.lastPolicy;
+          item.polno = "POL-DEMO-" + String(item.id).padStart(3, "0");
+        }
+        list.push(item);
+        return item;
+      }
+      if (method === "PUT") return Object.assign(find(list, m[2]), body); // body carries no polno, so it stays the same
       var used = db.policies.some(function (p) { return isType ? p.typeId === Number(m[2]) : false; }) ||
         (!isType && db.claims.some(function (x) { return x.polId === Number(m[2]); }));
       if (used) return { error: "This record is still in use, so it cannot be deleted." };

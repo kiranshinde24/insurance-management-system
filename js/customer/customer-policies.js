@@ -16,8 +16,8 @@ async function loadTable() {
   var html = "";
   list.forEach(function (p) {
     html += "<tr>" +
-      "<td><b>" + p.polno + "</b></td>" +
-      "<td>" + (p.typeName || "-") + "</td>" +
+      "<td><b>" + esc(p.polno) + "</b></td>" +
+      "<td>" + esc(p.typeName || "-") + "</td>" +
       "<td>₹" + p.premium + "</td>" +
       "<td>" + niceDate(p.start) + "</td>" +
       "<td>" + niceDate(p.end) + "</td>" +

@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -56,7 +57,8 @@ public class PolicyService {
         BigDecimal premium = resolvePremium(dto, start, end);
 
         Policy policy = Policy.builder()
-                .polno(dto.getPolno() != null ? dto.getPolno() : generatePolno())
+                // short-lived unique placeholder: the real number is built from the ID the database assigns
+                .polno("TMP-" + UUID.randomUUID().toString().substring(0, 12))
                 .start(start)
                 .end(end)
                 .status("Active")
@@ -66,6 +68,7 @@ public class PolicyService {
                 .typeId(dto.getTypeId())
                 .build();
         Policy saved = repo.save(policy);
+        saved.setPolno(generatePolno(saved.getId())); // saved when the transaction commits
         log.info("Policy created: id={}, polno={}, custId={}, premium={}",
                 saved.getId(), saved.getPolno(), saved.getCustId(), saved.getPremium());
 
@@ -79,7 +82,6 @@ public class PolicyService {
         LocalDate start = LocalDate.parse(dto.getStart());
         LocalDate end = LocalDate.parse(dto.getEnd());
 
-        policy.setPolno(dto.getPolno());
         policy.setStart(start);
         policy.setEnd(end);
         policy.setSumAssured(dto.getSumAssured());
@@ -128,14 +130,18 @@ public class PolicyService {
         log.info("Policy deleted: id={}", id);
     }
 
-    public String generatePolno() {
-        String max = repo.findMaxPolno();
-        int next = 1;
-        if (max != null && max.startsWith("POL-")) {
-            try { next = Integer.parseInt(max.substring(4)) + 1; }
-            catch (NumberFormatException ignored) {}
+    /**
+     * POL-001, POL-002, ... based on the database ID, which is auto-incremented and not reused,
+     * so two admins saving at once cannot get the same number. Numbers that older records
+     * already hold (they used to be typed by hand) are skipped.
+     */
+    String generatePolno(Integer id) {
+        int number = id;
+        String polno = String.format("POL-%03d", number);
+        while (repo.existsByPolno(polno)) {
+            polno = String.format("POL-%03d", ++number);
         }
-        return String.format("POL-%03d", next);
+        return polno;
     }
 
     private void validate(PolicyDTO dto) {

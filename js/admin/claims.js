@@ -37,8 +37,8 @@ async function loadTable() {
     html += "<tr>" +
       "<td>" + (currentPage * pageSize + sn) + "</td>" +
       "<td>" + niceDate(c.date) + "</td>" +
-      "<td><b>" + (c.policyNumber || "-") + "</b></td>" +
-      "<td>" + (c.customerName || "-") + "</td>" +
+      "<td><b>" + esc(c.policyNumber || "-") + "</b></td>" +
+      "<td>" + esc(c.customerName || "-") + "</td>" +
       "<td>₹" + c.amount + "</td>" +
       "<td>" + (c.approvedAmount ? "₹" + c.approvedAmount : "-") + "</td>" +
       "<td>" + badge(c.status) + "</td>" +

@@ -200,7 +200,7 @@ async function fillDropdown(selectId, apiPath, valField, textField) {
   if (!list) return;
   sel.innerHTML = "<option value=''>-- Select --</option>";
   list.forEach(function (item) {
-    sel.innerHTML += "<option value='" + item[valField] + "'>" + item[textField] + "</option>";
+    sel.innerHTML += "<option value='" + esc(item[valField]) + "'>" + esc(item[textField]) + "</option>";
   });
 }
 
@@ -329,6 +329,13 @@ function setButtonLoading(btn, isLoading, loadingLabel) {
   }
 }
 
+// Turns typed text into harmless text before it is placed in HTML
+function esc(value) {
+  return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+
 function niceDate(d) {
   if (!d) return "-";
   var months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -343,6 +350,6 @@ function badge(status) {
     "Pending": "b-amber", "Expired": "b-gray", "Completed": "b-green"
   };
   var cls = map[status] || "b-gray";
-  return "<span class='badge " + cls + "'>" + status + "</span>";
+  return "<span class='badge " + cls + "'>" + esc(status) + "</span>";
 }
 

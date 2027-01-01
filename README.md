@@ -97,11 +97,11 @@ DB_PASSWORD=your_mysql_password
 JWT_SECRET=your_long_random_secret
 ```
 
-Set up the required initial database tables using your database schema. Then run the migration script:
+That is all the database setup a new installation needs: in the default `dev` profile, Hibernate creates the tables on first start. After logging in as admin, add a few plans under **Policy Types**.
 
-```text
-insurance-backend/src/main/resources/db-migration.sql
-```
+`insurance-backend/src/main/resources/db-migration.sql` is only for upgrading a database from an earlier version of this project.
+
+The API accepts browser requests from `http://localhost:5500` and `http://127.0.0.1:5500`. To serve the front end elsewhere, set `CORS_ALLOWED_ORIGINS` (comma-separated).
 
 No email, scheduler, PDF, or file-upload configuration is required. Never commit passwords or JWT secrets.
 
@@ -147,6 +147,8 @@ mvn test
 - Authentication uses JWT-based security.
 - Passwords are handled using secure password hashing.
 - Protected APIs require authentication.
+- CORS is limited to the configured front-end origins.
+- Text typed by users is escaped before it is shown.
 - Configure database, JWT, CORS, and admin credentials through environment variables.
 - Do not commit production credentials, secrets, or personal customer data.
 

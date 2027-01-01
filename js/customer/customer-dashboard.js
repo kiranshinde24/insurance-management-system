@@ -73,10 +73,4 @@ function setText(id, value) { document.getElementById(id).textContent = value; }
 
 function money(n) { return Number(n || 0).toLocaleString("en-IN"); }
 
-function esc(text) {
-  var d = document.createElement("div");
-  d.textContent = text == null ? "-" : text;
-  return d.innerHTML;
-}
-
 loadDashboard();

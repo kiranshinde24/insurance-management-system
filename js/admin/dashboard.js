@@ -1,12 +1,6 @@
 // Admin Dashboard — calls backend API
 requireRole("admin");
 
-function esc(text) {
-  var d = document.createElement("div");
-  d.textContent = text == null ? "-" : text;
-  return d.innerHTML;
-}
-
 async function loadPipeline() {
   var data = await apiGet("/admin/claims?page=0&size=10000");
   if (!data) return;

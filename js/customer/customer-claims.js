@@ -14,7 +14,7 @@ async function loadClaimForm() {
   dropdown.innerHTML = "<option value=''>-- Select --</option>";
   if (policies) {
     policies.forEach(function (p) {
-      dropdown.innerHTML += "<option value='" + p.id + "'>" + p.polno + "</option>";
+      dropdown.innerHTML += "<option value='" + p.id + "'>" + esc(p.polno) + "</option>";
     });
   }
 }
@@ -69,10 +69,10 @@ async function loadTable() {
 
     html += "<tr>" +
       "<td>" + niceDate(c.date) + "</td>" +
-      "<td><b>" + (c.policyNumber || "-") + "</b></td>" +
+      "<td><b>" + esc(c.policyNumber || "-") + "</b></td>" +
       "<td>₹" + c.amount + "</td>" +
       "<td>" + approvedCol + "</td>" +
-      "<td>" + desc + "</td>" +
+      "<td>" + esc(desc) + "</td>" +
       "<td>" + badge(c.status) + "</td>" +
       "<td><button class='btn btn-sm btn-gray' onclick='openHistoryModal(" + c.id + ")'>Timeline</button></td>" +
       "</tr>";

@@ -22,12 +22,12 @@ async function loadTable() {
   list.forEach(function (c, i) {
     html += "<tr>" +
       "<td>" + (currentPage * pageSize + i + 1) + "</td>" +
-      "<td><b>" + c.name + "</b></td>" +
+      "<td><b>" + esc(c.name) + "</b></td>" +
       "<td>" + niceDate(c.dob) + "</td>" +
-      "<td>" + (c.pan || "-") + "</td>" +
-      "<td>" + (c.phone || "-") + "</td>" +
-      "<td>" + (c.email || "-") + "</td>" +
-      "<td>" + (c.city || "-") + "</td>" +
+      "<td>" + esc(c.pan || "-") + "</td>" +
+      "<td>" + esc(c.phone || "-") + "</td>" +
+      "<td>" + esc(c.email || "-") + "</td>" +
+      "<td>" + esc(c.city || "-") + "</td>" +
       "</tr>";
   });
 

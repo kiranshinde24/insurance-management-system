@@ -10,8 +10,8 @@ async function loadTable() {
   types.forEach(function (t, i) {
     html += "<tr>" +
       "<td>" + (i + 1) + "</td>" +
-      "<td><b>" + t.name + "</b></td>" +
-      "<td style='color:#64748b'>" + (t.desc || "-") + "</td>" +
+      "<td><b>" + esc(t.name) + "</b></td>" +
+      "<td style='color:#64748b'>" + esc(t.desc || "-") + "</td>" +
       "<td>₹" + (t.baseRate != null ? t.baseRate : "1.00") + "</td>" +
       "<td>" + (t.riskFactor != null ? t.riskFactor : "1.00") + "x</td>" +
       "<td style='white-space:nowrap'>" +

@@ -29,9 +29,9 @@ async function loadTable() {
     html += `
       <tr>
         <td>${currentPage * pageSize + i + 1}</td>
-        <td><b>${p.polno}</b></td>
-        <td>${p.customerName || "-"}</td>
-        <td>${p.typeName || "-"}</td>
+        <td><b>${esc(p.polno)}</b></td>
+        <td>${esc(p.customerName || "-")}</td>
+        <td>${esc(p.typeName || "-")}</td>
         <td>${niceDate(p.start)}</td>
         <td>${niceDate(p.end)}</td>
         <td>₹${p.premium}</td>
@@ -151,7 +151,6 @@ async function editPolicy(policyId) {
 }
 
 async function savePolicy(btn) {
-  var polno   = document.getElementById("f-polno").value.trim();
   var premium = document.getElementById("f-premium").value;
   var custId  = document.getElementById("f-cust").value;
   var typeId  = document.getElementById("f-type").value;
@@ -162,12 +161,11 @@ async function savePolicy(btn) {
   clearFieldErrors(["f-polno", "f-premium", "f-cust", "f-type", "f-start", "f-end"]);
 
   var missing = false;
-  if (!polno)   { markFieldError("f-polno", "Required.");   missing = true; }
   if (!premium) { markFieldError("f-premium", "Required."); missing = true; }
   if (!custId)  { markFieldError("f-cust", "Required.");    missing = true; }
   if (!typeId)  { markFieldError("f-type", "Required.");    missing = true; }
   if (missing) {
-    showToast("Policy no, premium, customer and type required!", "#dc2626"); return;
+    showToast("Premium, customer and type are required!", "#dc2626"); return;
   }
 
   if (start && end && new Date(end) <= new Date(start)) {
@@ -176,7 +174,6 @@ async function savePolicy(btn) {
   }
 
   var body = {
-    polno:      polno,
     start:      start,
     end:        end,
     premium:    parseFloat(premium),
@@ -192,7 +189,7 @@ async function savePolicy(btn) {
   setButtonLoading(btn, false);
 
   if (result.error) { showToast(result.error, "#dc2626"); return; }
-  showToast(editId ? "Policy updated!" : "Policy created!");
+  showToast(editId ? "Policy updated!" : "Policy " + result.polno + " created!");
   closeModal("modal");
   loadTable();
 }
