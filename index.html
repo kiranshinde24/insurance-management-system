@@ -1,95 +1,19 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>InSurance | Policies and claims</title>
-<link rel="stylesheet" href="css/ui.css">
-<style>
-*{box-sizing:border-box}body{margin:0;overflow-x:hidden}
-.top{background:radial-gradient(circle at 75% 30%,#1e3f7a,#0b1728 60%);color:#fff}
-.wrap{max-width:1150px;margin:auto;padding:22px}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px}
-header a{color:#fff;text-decoration:none;font-weight:600}
-.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:40px;align-items:center;min-height:600px}
-h1{color:#fff;font-size:clamp(2.2rem,5vw,3.6rem);line-height:1.1;margin:0 0 18px;letter-spacing:-.02em}
-.lead{color:#b8c6dd;font-size:1.1rem;line-height:1.6}
-.go{display:inline-block;margin:14px 10px 0 0;padding:13px 22px;border-radius:8px;background:#fff;color:#0b1728;font-weight:600;text-decoration:none}
-.go.alt{background:none;color:#fff;border:1px solid #47618c}
-.stage{perspective:1200px;height:440px;position:relative}
-.rig{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(-16deg) rotateX(8deg);transition:transform .25s ease-out}
-.pane{position:absolute;background:rgba(255,255,255,.97);color:#0e1b2c;border-radius:14px;padding:20px;box-shadow:0 30px 60px rgba(0,0,0,.35)}
-.pane small{color:#56657a}.pane b{display:block;font-size:1.6rem;margin:6px 0}
-.p1{left:2%;top:20px;width:66%;transform:translateZ(0)}
-.p2{right:2%;top:150px;width:64%;transform:translateZ(70px)}
-.p3{left:8%;top:310px;width:52%;transform:translateZ(130px)}
-.pane .steps{--c:#1d4ed8}.pane .steps span{color:#56657a;border-color:#e1e6ee}.pane .steps span.on{color:#0e1b2c;border-color:var(--c)}
-.pane button{margin:12px 6px 0 0;padding:6px 10px;border:1px solid #d5dde9;background:#fff;color:#0e1b2c;border-radius:6px;cursor:pointer}
-.tiles{margin-top:30px}.tile p{line-height:1.5}
-footer{color:var(--mu);border-top:1px solid var(--ln);padding:20px 0;font-size:.9rem}
-.top{background:linear-gradient(160deg,#eef3ff,#dbe6ff);color:#14213d}
-header a,h1{color:#14213d}.lead{color:#4a5878}
-.go{background:#1d4ed8;color:#fff}.go.alt{color:#1d4ed8;border-color:#1d4ed8;background:#fff}
-.pane{box-shadow:0 30px 60px rgba(40,70,160,.28)}
-.p1{background:linear-gradient(135deg,#ffd978,#ffc24b)}.p3{background:linear-gradient(135deg,#d3c2ff,#b69cf5)}
-.pane.p1 small,.pane.p3 small{color:#2c3650}
-h2.sec{text-align:center;font-size:2rem;margin:48px 0 8px}
-</style>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InSurance | Price your cover, file claims online</title>
+<link rel="icon" href="assets/logo.svg"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&display=swap"><link rel="stylesheet" href="css/landing.css">
 </head>
 <body>
-<div class="top">
-  <div class="wrap">
-    <header><strong>InSurance</strong><a href="pages/login.html">Log in</a></header>
-    <div class="hero">
-      <div>
-        <h1>Claims you can follow, decisions you can trace</h1>
-        <p class="lead">View your policies, file a claim and see each stage until it is decided.</p>
-        <a class="go" href="pages/customer/register.html">Create account</a>
-        <a class="go alt" href="pages/login.html">Log in</a>
-      </div>
-      <div class="stage" id="stage">
-        <div class="rig" id="rig">
-          <div class="pane p1"><small>Health policy (sample)</small><b>₹5,00,000 cover</b><small>Status: Active</small></div>
-          <div class="pane p2"><small>Claim (sample)</small><b>₹25,000</b>
-            <div class="steps" id="steps"><span class="on">Pending</span><span>Under review</span><span>Approved</span></div>
-            <button data-n="1">Submit</button><button data-n="2">Review</button><button data-n="3">Approve</button>
-          </div>
-          <div class="pane p3"><small>History</small><br>Every status change is saved with its time.</div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-<div class="wrap">
-  <h2 class="sec">How a claim moves</h2>
-  <div class="tiles">
-    <div class="tile cover c0"><strong>1</strong><p><b>File</b><br>Pick your policy, enter the amount and describe what happened.</p></div>
-    <div class="tile cover c1"><strong>2</strong><p><b>Review</b><br>Staff move the claim to Under review.</p></div>
-    <div class="tile cover c2"><strong>3</strong><p><b>Decision</b><br>Approved with an amount, or rejected with a reason.</p></div>
-  </div>
-  <h2 class="sec">What is protected</h2>
-  <div class="tiles">
-    <div class="tile"><b>Private by owner</b><p>Customers can claim only on their own policy.</p></div>
-    <div class="tile"><b>Fixed review flow</b><p>A claim is reviewed before it is approved or rejected.</p></div>
-    <div class="tile"><b>Safe decisions</b><p>An outdated screen cannot overwrite a newer decision.</p></div>
-    <div class="tile"><b>Clear premiums</b><p>Staff see the factors behind a premium.</p></div>
-  </div>
-  <footer>Demonstration project by Kiran Shinde. Not a real insurance provider.</footer>
-</div>
-<script>
-var stage = document.getElementById("stage"), rig = document.getElementById("rig");
-stage.onpointermove = function (e) {
-  var r = stage.getBoundingClientRect();
-  var x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-  rig.style.transform = "rotateY(" + x * 28 + "deg) rotateX(" + -y * 18 + "deg)";
-};
-stage.onpointerleave = function () { rig.style.transform = ""; };
-document.querySelectorAll("#rig button").forEach(function (b) {
-  b.onclick = function () {
-    document.querySelectorAll("#steps span").forEach(function (s, i) { s.classList.toggle("on", i < b.dataset.n); });
-  };
-});
-if (localStorage.getItem("theme") === "dark") document.body.classList.add("dark");
-</script>
-</body>
-</html>
+<header class="w"><span class="logo"><img src="assets/logo.svg" alt="">InSurance</span><nav><a href="#why">Why us</a><a href="#plans">Plans</a><a href="#flow">Claims</a><a href="#faq">Questions</a><a href="pages/login.html">Log in</a><a class="btn" href="#calculator">Get a price</a></nav></header>
+<main>
+<section class="hero"><div class="w two"><div><h1>Buy insurance knowing what you pay and what you get</h1><p>Price your cover in a minute, then follow every claim from filing to decision.</p><div class="acts"><a class="btn" href="#calculator">Calculate my premium</a><a class="btn line" href="pages/customer/register.html">Create account</a></div><ul class="facts"><li><b id="planCount">–</b><span>plans to compare</span></li><li><b>5%</b><span>off when you pay yearly</span></li><li><b>3</b><span>tracked claim stages</span></li></ul></div><img class="shot" src="assets/family.jpg" alt="Mother holding her daughter"></div></section>
+<section class="tint" id="why"><div class="w two"><img class="land" src="assets/consultation.jpg" alt="Couple going through a policy with an advisor"><div><h2>Why choose us</h2><ul class="why"><li><b>Prices you can check</b><span>Your age, cover, term and plan decide the premium, and you see it change as you choose.</span></li><li><b>Claims with a record</b><span>Each status change is saved with its time. A rejection always carries a reason.</span></li><li><b>Only you see your policies</b><span>The server checks who owns a policy before showing it or accepting a claim.</span></li></ul></div></div></section>
+<section id="plans"><div class="w"><h2>Cover for everyday life</h2><div class="cards"><a class="card" href="#calculator"><img src="assets/doctor.jpg" alt="Doctor holding a notebook"><div><h3>Health</h3><p>Help with hospital and treatment costs.</p></div></a><a class="card" href="#calculator"><img src="assets/car.jpg" alt="Red car on a wet road"><div><h3>Motor</h3><p>Cover for your vehicle on the road.</p></div></a><a class="card" href="#calculator"><img src="assets/house.jpg" alt="White house with balconies"><div><h3>Home</h3><p>Protection for your house and belongings.</p></div></a><a class="card" href="#calculator"><img src="assets/family.jpg" alt="Mother holding her daughter"><div><h3>Life</h3><p>Money for your family if you are not there.</p></div></a></div></div></section>
+<section id="calculator"><div class="w"><h2>Calculate your premium</h2><p>Move the sliders and compare paying yearly with paying monthly.</p><div class="calc"><form class="panel" id="calcForm"><fieldset><legend>Plan</legend><div class="pills" id="planPills"></div></fieldset><label class="slide">Your age <output id="ageOut"></output><input type="range" name="age" min="18" max="80" value="28"></label><label class="slide">Cover amount <output id="coverOut"></output><input type="range" name="sumAssured" min="100000" max="10000000" step="100000" value="1000000"></label><label class="slide">Term <output id="yearsOut"></output><input type="range" name="years" min="1" max="30" value="10"></label><fieldset><legend>Extra cover</legend><label class="addon"><input type="checkbox" value="ACCIDENT"><div><b>Accident cover, +8%</b><span>Extra protection for accidental injury.</span></div></label><label class="addon"><input type="checkbox" value="ILLNESS"><div><b>Critical illness, +20%</b><span>Extra protection for serious illness.</span></div></label><label class="addon" id="returnRow"><input type="checkbox" value="RETURN"><div><b>Return of premium, +60%</b><span>Life plans of 10 years or more.</span></div></label></fieldset></form><div class="results"><p id="calcMsg" role="status">Loading plans…</p><div class="price best" data-mode="yearly" hidden><h3>Pay yearly</h3><p class="amt"></p><dl></dl><a class="btn" href="pages/customer/register.html">Save this quote</a></div><div class="price" data-mode="monthly" hidden><h3>Pay monthly</h3><p class="amt"></p><dl></dl><a class="btn line" href="pages/customer/register.html">Save this quote</a></div><p>An estimate, not an offer of insurance. Taxes are not included. Staff issue the final policy.</p></div></div></div></section>
+<section id="flow"><div class="w"><h2>How a claim moves</h2><ol class="steps"><li><h3>You file it</h3><p>Choose the policy, enter the amount and describe what happened.</p></li><li><h3>Staff review it</h3><p>The claim shows as Under review while it is checked.</p></li><li><h3>You get a decision</h3><p>Approved with an amount, or rejected with a reason.</p></li></ol></div></section>
+<section class="tint" id="faq"><div class="w two"><div><h2>Questions</h2><details><summary>How is my premium worked out?</summary><p>From your cover amount, the plan's rate and risk, and your age. Extra cover adds the percentage shown.</p></details><details><summary>What does return of premium pay back?</summary><p>If you make no claim during the term, you get back what you paid for base cover and this option.</p></details><details><summary>Can I buy online?</summary><p>Not yet. Create an account and staff issue your policy.</p></details><details><summary>Is this a real insurance company?</summary><p>No. It is a demonstration project.</p></details></div><img class="land" src="assets/staff.jpg" alt="Advisor beside a whiteboard reading Insurance"></div></section>
+<div class="w" style="margin-top:80px"><div class="cta"><div><h2>Keep your cover in one place</h2><p>View policies, file claims and follow them.</p></div><a class="btn" href="pages/customer/register.html">Create account</a></div></div>
+</main><footer><div class="w">Demonstration project by Kiran Shinde. Java, Spring Boot and MySQL. <a href="pages/login.html">Log in</a></div></footer><script src="js/landing.js"></script>
+</body></html>

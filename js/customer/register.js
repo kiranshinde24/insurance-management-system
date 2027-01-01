@@ -4,8 +4,8 @@
 if (localStorage.getItem("loggedIn")) {
   var _u = getLoggedInUser();
   if (_u) {
-    if (_u.role === "admin")         window.location.href = "dashboard.html";
-    else if (_u.role === "customer") window.location.href = "customer/dashboard.html";
+    if (_u.role === "admin")         window.location.href = "../admin/dashboard.html";
+    else if (_u.role === "customer") window.location.href = "dashboard.html";
   }
 }
 
