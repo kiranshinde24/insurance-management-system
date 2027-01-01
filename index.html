@@ -12,7 +12,7 @@
 <header class="w">
   <span class="logo"><img src="assets/logo.svg" alt="">InSurance</span>
   <nav>
-    <a href="#why">Why us</a><a href="#plans">Plans</a><a href="#flow">Claims</a><a href="#faq">Questions</a>
+    <a href="#why">Why us</a><a href="#plans">Plans</a><a href="#flow">Claims</a><a href="#faq">Questions</a><a href="#contact">Contact</a>
     <a href="pages/login.html">Log in</a><a class="btn" href="#calculator">Get a price</a>
   </nav>
 </header>
@@ -51,11 +51,20 @@
 <section id="plans">
   <div class="w">
     <h2>Cover for everyday life</h2>
+    <p>Four kinds of cover, explained simply. What a policy actually pays depends on the terms staff issue.</p>
     <div class="cards">
-      <a class="card" href="#calculator"><img src="assets/doctor.jpg" alt="Doctor holding a notebook"><div><h3>Health</h3><p>Help with hospital and treatment costs.</p></div></a>
-      <a class="card" href="#calculator"><img src="assets/car.jpg" alt="Red car on a wet road"><div><h3>Motor</h3><p>Cover for your vehicle on the road.</p></div></a>
-      <a class="card" href="#calculator"><img src="assets/house.jpg" alt="White house with balconies"><div><h3>Home</h3><p>Protection for your house and belongings.</p></div></a>
-      <a class="card" href="#calculator"><img src="assets/family-cover.jpg" alt="Child resting in her mother's arms" loading="lazy"><div><h3>Life</h3><p>Money for your family if you are not there.</p></div></a>
+      <article class="card"><img src="assets/doctor.jpg" alt="Doctor holding a notebook" loading="lazy"><div><h3>Health</h3><p>Help with hospital and treatment costs.</p>
+        <details class="more"><summary></summary><p>Health cover is meant for medical bills, so an illness or accident does not drain your savings.</p><ul><li>Hospital stays and treatment</li><li>Tests and medicines linked to a claim</li><li>Check waiting periods and exclusions before you rely on it</li></ul></details>
+        <a class="price-link" href="#calculator">Get a price</a></div></article>
+      <article class="card"><img src="assets/car.jpg" alt="Red car on a wet road" loading="lazy"><div><h3>Motor</h3><p>Cover for your vehicle on the road.</p>
+        <details class="more"><summary></summary><p>Motor cover helps with repair costs after an accident or damage to your car or two-wheeler.</p><ul><li>Accident and collision damage</li><li>Theft or fire, where the policy includes it</li><li>Normal wear and tear is usually not covered</li></ul></details>
+        <a class="price-link" href="#calculator">Get a price</a></div></article>
+      <article class="card"><img src="assets/house.jpg" alt="White house with balconies" loading="lazy"><div><h3>Home</h3><p>Protection for your house and belongings.</p>
+        <details class="more"><summary></summary><p>Home cover protects the building and the things inside it from sudden loss.</p><ul><li>Fire, water and storm damage</li><li>Burglary, where the policy includes it</li><li>Keep a list of valuables and their bills</li></ul></details>
+        <a class="price-link" href="#calculator">Get a price</a></div></article>
+      <article class="card"><img src="assets/family-cover.jpg" alt="Child resting in her mother's arms" loading="lazy"><div><h3>Life</h3><p>Money for your family if you are not there.</p>
+        <details class="more"><summary></summary><p>Life cover pays your family a set amount, to help with daily costs, loans and school fees.</p><ul><li>You choose the cover amount and term</li><li>Longer terms can add return of premium</li><li>Name your nominee and keep it up to date</li></ul></details>
+        <a class="price-link" href="#calculator">Get a price</a></div></article>
     </div>
   </div>
 </section>
@@ -121,7 +130,13 @@
 </div>
 </main>
 
-<footer><div class="w">Demonstration project by Kiran Shinde. Java, Spring Boot and MySQL. <a href="pages/login.html">Log in</a></div></footer>
+<footer id="contact"><div class="w foot">
+  <div><h3>InSurance</h3><p>Demonstration project built with Java, Spring Boot and MySQL. Not a real insurance company.</p></div>
+  <div><h3>Contact</h3><p>Kiran Shinde<br><a href="https://github.com/kiranshinde24" target="_blank" rel="noopener">GitHub: kiranshinde24</a><br><a href="https://www.linkedin.com/in/kiran-shinde24/" target="_blank" rel="noopener">LinkedIn: Kiran Shinde</a></p>
+  <!-- Add your own: <p><a href="mailto:you@example.com">you@example.com</a><br>+91 00000 00000</p> --></div>
+  <div><h3>Quick links</h3><p><a href="#plans">Plans</a><br><a href="#calculator">Get a price</a><br><a href="pages/login.html">Log in or try the demo</a></p></div>
+</div></footer>
 <script src="js/landing.js"></script>
+<script src="js/reveal.js"></script>
 </body>
 </html>

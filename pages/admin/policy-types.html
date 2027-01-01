@@ -23,7 +23,7 @@
   <main>
   <section class="pagehead tint"><div class="w">
       <div><h1>Policy Types</h1><p>Manage insurance product categories</p><div class="acts"><button class="btn btn-primary" onclick="openAdd()">+ Add Type</button></div></div>
-      <img class="arch" src="../../assets/house.jpg" alt="">
+      <aside class="note"><h2>What sets the price</h2><p class="formula">Cover ÷ 1000 × <b>base rate</b> × age factor × <b>risk factor</b> × years</p><p>You control the two in amber.</p></aside>
     </div></section>
   <div class="page w">
 
@@ -45,7 +45,6 @@
               <th>Description</th>
               <th>Base Rate</th>
               <th>Risk Factor</th>
-              <th>Linked Policies</th>
               <th>Action</th>
             </tr>
           </thead>
@@ -60,7 +59,12 @@
 
   </div>
   </main>
-  <footer><div class="w">Demonstration project by Kiran Shinde. Java, Spring Boot and MySQL. <a href="../../index.html">Home page</a></div></footer>
+  <footer id="contact"><div class="w foot">
+  <div><h3>InSurance</h3><p>Demonstration project built with Java, Spring Boot and MySQL. Not a real insurance company.</p></div>
+  <div><h3>Contact</h3><p>Kiran Shinde<br><a href="https://github.com/kiranshinde24" target="_blank" rel="noopener">GitHub: kiranshinde24</a><br><a href="https://www.linkedin.com/in/kiran-shinde24/" target="_blank" rel="noopener">LinkedIn: Kiran Shinde</a></p>
+  <!-- Add your own: <p><a href="mailto:you@example.com">you@example.com</a><br>+91 00000 00000</p> --></div>
+  <div><h3>Quick links</h3><p><a href="../../index.html">Home page</a><br><a href="../../index.html#plans">Plans</a><br><a href="../../index.html#calculator">Get a price</a></p></div>
+</div></footer>
 
   <!-- ================= MODAL (ADD / EDIT TYPE) ================= -->
   <div class="overlay" id="modal">
@@ -121,5 +125,6 @@
   <script src="../../js/admin/policy-types.js"></script>
 
 <script src="../../js/app.js"></script>
+<script src="../../js/reveal.js"></script>
 </body>
 </html>
