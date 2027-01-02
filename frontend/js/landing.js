@@ -1,6 +1,6 @@
 // Public calculator. All pricing happens on the server; this only collects choices and shows results.
 (function () {
-  var API = "http://localhost:8080/api/public";
+  var API = "https://lovely-delight-production-3f5ef917.up.railway.app/api/public";
   var form = document.getElementById("calcForm"), msg = document.getElementById("calcMsg");
   var pills = document.getElementById("planPills"), returnRow = document.getElementById("returnRow");
   var cards = document.querySelectorAll(".price");

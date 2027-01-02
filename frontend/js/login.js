@@ -34,7 +34,7 @@ async function doLogin(btn) {
 
   try {
     setButtonLoading(btn, true, "Signing in...");
-    var res = await fetch("http://localhost:8080/api/auth/login", {
+    var res = await fetch("https://lovely-delight-production-3f5ef917.up.railway.app/api/auth/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ username: username, password: password })

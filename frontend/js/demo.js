@@ -1,7 +1,7 @@
 // Demo mode: answers the app's API calls from sample data kept in this browser.
 // It never contacts the server, so a visitor can try everything without an account.
 (function () {
-  var API_ROOT = "http://localhost:8080/api";
+  var API_ROOT = "https://lovely-delight-production-3f5ef917.up.railway.app/api";
   var KEY = "demoDb2";
 
   function day(monthsAgo, d) {

@@ -1,7 +1,7 @@
 // ============================================================
 // BACKEND API BASE URL — change if your server runs elsewhere
 // ============================================================
-var API = "http://localhost:8080/api";
+var API = "https://lovely-delight-production-3f5ef917.up.railway.app/api";
 
 // ============================================================
 // AUTH HELPERS
