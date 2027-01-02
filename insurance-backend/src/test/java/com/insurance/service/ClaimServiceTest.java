@@ -37,12 +37,13 @@ class ClaimServiceTest {
     @Mock private CustomerRepository customerRepo;
     @Mock private PolicyTypeRepository typeRepo;
     @Mock private ClaimStatusHistoryRepository historyRepo;
+    @Mock private com.insurance.repository.ClaimAttachmentRepository attachmentRepo;
 
     private ClaimService service;
 
     @BeforeEach
     void setUp() {
-        service = new ClaimService(repo, policyRepo, customerRepo, typeRepo, historyRepo);
+        service = new ClaimService(repo, policyRepo, customerRepo, typeRepo, historyRepo, attachmentRepo);
     }
 
     private Policy samplePolicy() {
@@ -58,7 +59,7 @@ class ClaimServiceTest {
                 .amount(new BigDecimal("500")).date(LocalDate.now().toString()).description("Broken arm")
                 .build();
 
-        assertThatThrownBy(() -> service.create(dto,5))
+        assertThatThrownBy(() -> service.create(dto, 5, null))
                 .isInstanceOf(BadRequestException.class)
                 .hasMessageContaining("Policy is required");
     }
@@ -70,7 +71,7 @@ class ClaimServiceTest {
                 .polId(1).date(LocalDate.now().toString()).description("Broken arm")
                 .build();
 
-        assertThatThrownBy(() -> service.create(dto,5))
+        assertThatThrownBy(() -> service.create(dto, 5, null))
                 .isInstanceOf(BadRequestException.class)
                 .hasMessageContaining("Claim amount is required");
     }
@@ -82,7 +83,7 @@ class ClaimServiceTest {
                 .polId(1).amount(new BigDecimal("500")).date(LocalDate.now().toString()).description("   ")
                 .build();
 
-        assertThatThrownBy(() -> service.create(dto,5))
+        assertThatThrownBy(() -> service.create(dto, 5, null))
                 .isInstanceOf(BadRequestException.class)
                 .hasMessageContaining("Description is required");
     }
@@ -102,7 +103,7 @@ class ClaimServiceTest {
             return c;
         });
 
-        ClaimDTO saved = service.create(dto,5);
+        ClaimDTO saved = service.create(dto, 5, null);
 
         assertThat(saved.getStatus()).isEqualTo("Pending");
         verify(repo).save(argThat(c -> "Pending".equals(c.getStatus())));
@@ -114,9 +115,9 @@ class ClaimServiceTest {
     @Test
     @DisplayName("approve rejects a missing or non-positive approved amount")
     void approve_invalidAmount_throwsBadRequest() {
-        assertThatThrownBy(() -> service.approve(1, null, 0L))
+        assertThatThrownBy(() -> service.approve(1, null, null, 0L))
                 .isInstanceOf(BadRequestException.class);
-        assertThatThrownBy(() -> service.approve(1, BigDecimal.ZERO, 0L))
+        assertThatThrownBy(() -> service.approve(1, BigDecimal.ZERO, "Partial cover", 0L))
                 .isInstanceOf(BadRequestException.class);
 
         verifyNoInteractions(repo);
@@ -133,7 +134,7 @@ class ClaimServiceTest {
         when(customerRepo.findById(5)).thenReturn(Optional.of(
                 Customer.builder().id(5).name("Jane").email("jane@example.com").build()));
 
-        ClaimDTO result = service.approve(1, new BigDecimal("450"), 1L);
+        ClaimDTO result = service.approve(1, new BigDecimal("450"), "Partial cover", 1L);
 
         assertThat(result.getStatus()).isEqualTo("Approved");
         assertThat(result.getApprovedAmount()).isEqualByComparingTo("450");
@@ -148,7 +149,7 @@ class ClaimServiceTest {
     void approve_unknownClaim_throws() {
         when(repo.findById(99)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> service.approve(99, new BigDecimal("100"), 0L))
+        assertThatThrownBy(() -> service.approve(99, new BigDecimal("100"), "Partial cover", 0L))
                 .isInstanceOf(ResourceNotFoundException.class);
     }
 
@@ -240,7 +241,7 @@ class ClaimServiceTest {
                 .date(LocalDate.now()).amount(new BigDecimal("500")).version(2L).build();
         when(repo.findById(1)).thenReturn(Optional.of(claim));
 
-        assertThatThrownBy(() -> service.approve(1, new BigDecimal("200"), 1L))
+        assertThatThrownBy(() -> service.approve(1, new BigDecimal("200"), "Partial cover", 1L))
                 .isInstanceOf(ConflictException.class)
                 .hasMessageContaining("updated by another admin");
         verify(repo, never()).save(any());
@@ -295,7 +296,7 @@ class ClaimServiceTest {
                 .date(LocalDate.now()).amount(new BigDecimal("500")).version(0L).build();
         when(repo.findById(1)).thenReturn(Optional.of(claim));
 
-        assertThatThrownBy(() -> service.approve(1, new BigDecimal("200"), 0L))
+        assertThatThrownBy(() -> service.approve(1, new BigDecimal("200"), "Partial cover", 0L))
                 .isInstanceOf(ConflictException.class);
         verify(repo, never()).save(any());
         verify(historyRepo, never()).save(any());
@@ -391,7 +392,7 @@ class ClaimServiceTest {
                 .description("Broken arm").build();
         when(policyRepo.findById(1)).thenReturn(Optional.of(samplePolicy()));
 
-        assertThatThrownBy(() -> service.create(dto, 99))
+        assertThatThrownBy(() -> service.create(dto, 99, null))
                 .isInstanceOf(ForbiddenException.class);
         verify(repo, never()).save(any());
         verify(historyRepo, never()).save(any());
@@ -412,5 +413,44 @@ class ClaimServiceTest {
 
         assertThat(result).hasSize(1);
         assertThat(result.get(0).getPolicyNumber()).isEqualTo("POL-001");
+    }
+
+    @Test
+    void approve_lessThanRequestedWithoutReason_isRejected() {
+        Claim claim = Claim.builder().id(1).polId(1).amount(new BigDecimal("500"))
+                .status("Under review").version(0L).build();
+        when(repo.findById(1)).thenReturn(Optional.of(claim));
+
+        assertThatThrownBy(() -> service.approve(1, new BigDecimal("200"), " ", 0L))
+                .isInstanceOf(BadRequestException.class);
+        verify(repo, never()).save(any());
+    }
+
+    @Test
+    void create_wrongDocumentType_isRejected() {
+        ClaimDTO dto = ClaimDTO.builder()
+                .polId(1).amount(new BigDecimal("500"))
+                .date(java.time.LocalDate.now().toString())
+                .description("Broken arm").build();
+        when(policyRepo.findById(1)).thenReturn(Optional.of(samplePolicy()));
+        when(repo.save(any())).thenReturn(Claim.builder().id(1).polId(1)
+                .amount(new BigDecimal("500")).status("Pending").build());
+        var file = new org.springframework.mock.web.MockMultipartFile(
+                "documents", "notes.txt", "text/plain", "hello".getBytes());
+
+        assertThatThrownBy(() -> service.create(dto, 5,
+                new org.springframework.web.multipart.MultipartFile[]{file}))
+                .isInstanceOf(BadRequestException.class);
+        verify(attachmentRepo, never()).save(any());
+    }
+
+    @Test
+    void attachment_otherCustomer_isForbidden() {
+        when(repo.findById(1)).thenReturn(Optional.of(Claim.builder().id(1).polId(1).build()));
+        when(policyRepo.findById(1)).thenReturn(Optional.of(samplePolicy()));
+
+        assertThatThrownBy(() -> service.getAttachmentForCustomer(1, 1, 99))
+                .isInstanceOf(com.insurance.exception.ForbiddenException.class);
+        verifyNoInteractions(attachmentRepo);
     }
 }

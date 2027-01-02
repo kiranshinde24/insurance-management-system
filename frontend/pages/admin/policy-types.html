@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <!-- Meta Information -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Policy Types | Insurance</title>
+  <link rel="icon" href="../../assets/logo.svg">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&display=swap">
+  <link rel="stylesheet" href="../../css/app.css">
+</head>
+
+<body>
+
+  <header class="top w">
+    <a class="logo" href="../../index.html"><img src="../../assets/logo.svg" alt="">InSurance</a>
+    <nav class="menu" aria-label="Main"><a href="dashboard.html">Dashboard</a><a href="customers.html">Customers</a><a href="policy-types.html" class=active>Policy Types</a><a href="policies.html">Policies</a><a href="claims.html">Claims</a></nav>
+    <div class="who"><span class="avatar">AD</span><span>Admin</span><button class="btn line btn-sm" onclick="logout()">Log out</button></div>
+  </header>
+
+  <!-- ================= MAIN PAGE ================= -->
+  <main>
+  <section class="pagehead tint"><div class="w">
+      <div><h1>Policy Types</h1><p>Manage insurance product categories</p><div class="acts"><button class="btn btn-primary" onclick="openAdd()">+ Add Type</button></div></div>
+      <aside class="note"><h2>What sets the price</h2><p class="formula">Cover ÷ 1000 × <b>base rate</b> × age factor × <b>risk factor</b> × years</p><p>You control the two in amber.</p></aside>
+    </div></section>
+  <div class="page w">
+
+    <!-- Page Header -->
+    
+
+    <!-- ================= TABLE CARD ================= -->
+    <div class="card">
+
+      <!-- Table Wrapper -->
+      <div class="table-wrap">
+        <table>
+
+          <!-- Table Head -->
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Type Name</th>
+              <th>Description</th>
+              <th>Base Rate</th>
+              <th>Risk Factor</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+
+          <!-- Dynamic Table Body -->
+          <tbody id="tbody"></tbody>
+
+        </table>
+      </div>
+
+    </div>
+
+  </div>
+  </main>
+  <footer id="contact"><div class="w foot">
+  <div><h3>InSurance</h3><p>Demonstration project built with Java, Spring Boot and MySQL. Not a real insurance company.</p></div>
+  <div><h3>Contact</h3><p>Kiran Shinde<br><a href="https://github.com/kiranshinde24" target="_blank" rel="noopener">GitHub: kiranshinde24</a><br><a href="https://www.linkedin.com/in/kiran-shinde24/" target="_blank" rel="noopener">LinkedIn: Kiran Shinde</a></p>
+  <!-- Add your own: <p><a href="mailto:you@example.com">you@example.com</a><br>+91 00000 00000</p> --></div>
+  <div><h3>Quick links</h3><p><a href="../../index.html">Home page</a><br><a href="../../index.html#plans">Plans</a><br><a href="../../index.html#calculator">Get a price</a></p></div>
+</div></footer>
+
+  <!-- ================= MODAL (ADD / EDIT TYPE) ================= -->
+  <div class="overlay" id="modal">
+    <div class="modal">
+
+      <!-- Modal Header -->
+      <div class="modal-header">
+        <h3 id="modal-title">Add Policy Type</h3>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="modal-body">
+
+        <!-- Hidden Field (used during edit) -->
+        <input type="hidden" id="edit-id">
+
+        <!-- Type Name Input -->
+        <div class="field">
+          <label>Type Name *</label>
+          <input type="text" id="f-name" placeholder="e.g. Life Insurance">
+        </div>
+
+        <!-- Description Input -->
+        <div class="field">
+          <label>Description</label>
+          <textarea id="f-desc" placeholder="Short description..."></textarea>
+        </div>
+
+        <!-- Base Rate Input -->
+        <div class="field">
+          <label>Base Rate (&#x20B9; per &#x20B9;1000 sum assured / year)</label>
+          <input type="number" step="0.01" id="f-base-rate" placeholder="1.00" min="0">
+        </div>
+
+        <!-- Risk Factor Input -->
+        <div class="field">
+          <label>Risk Factor (multiplier)</label>
+          <input type="number" step="0.01" id="f-risk-factor" placeholder="1.00" min="0">
+        </div>
+
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="modal-footer">
+        <button class="btn btn-gray" onclick="closeModal('modal')">Cancel</button>
+        <button class="btn btn-primary" onclick="saveType(this)">Save Type</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast"></div>
+
+  <!-- Scripts -->
+  <script src="../../js/demo.js"></script>
+  <script src="../../js/common.js"></script>
+  <script src="../../js/admin/policy-types.js"></script>
+
+<script src="../../js/app.js"></script>
+<script src="../../js/reveal.js"></script>
+</body>
+</html>

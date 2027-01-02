@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Policies | Insurance</title>
+  <link rel="icon" href="../../assets/logo.svg">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&display=swap">
+  <link rel="stylesheet" href="../../css/app.css">
+</head>
+
+<body>
+
+  <header class="top w">
+    <a class="logo" href="../../index.html"><img src="../../assets/logo.svg" alt="">InSurance</a>
+    <nav class="menu" aria-label="Main"><a href="dashboard.html">Dashboard</a><a href="my-policies.html" class=active>My Policies</a><a href="my-claims.html">My Claims</a><a href="profile.html">Profile</a></nav>
+    <div class="who"><span class="avatar" id="nav-avatar">CU</span><span id="nav-username">Customer</span><button class="btn line btn-sm" onclick="logout()">Log out</button></div>
+  </header>
+
+  <main>
+  <section class="pagehead tint"><div class="w">
+      <div><h1>My Policies</h1><p>View all policies tied to your account.</p></div>
+      <aside class="note"><h2>Your cover in numbers</h2><div class="tally"><div><b id="sumActive">–</b><span>active</span></div><div><b id="sumPremium">–</b><span>total premium</span></div><div><b id="sumNext">–</b><span>next expiry</span></div></div></aside>
+    </div></section>
+  <div class="page w">
+    
+
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Policy No</th>
+              <th>Type</th>
+              <th>Premium</th>
+              <th>Start</th>
+              <th>End</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  </main>
+  <footer id="contact"><div class="w foot">
+  <div><h3>InSurance</h3><p>Demonstration project built with Java, Spring Boot and MySQL. Not a real insurance company.</p></div>
+  <div><h3>Contact</h3><p>Kiran Shinde<br><a href="https://github.com/kiranshinde24" target="_blank" rel="noopener">GitHub: kiranshinde24</a><br><a href="https://www.linkedin.com/in/kiran-shinde24/" target="_blank" rel="noopener">LinkedIn: Kiran Shinde</a></p>
+  <!-- Add your own: <p><a href="mailto:you@example.com">you@example.com</a><br>+91 00000 00000</p> --></div>
+  <div><h3>Quick links</h3><p><a href="../../index.html">Home page</a><br><a href="../../index.html#plans">Plans</a><br><a href="../../index.html#calculator">Get a price</a></p></div>
+</div></footer>
+
+  <script src="../../js/demo.js"></script>
+  <script src="../../js/common.js"></script>
+  <script src="../../js/customer/customer-policies.js"></script>
+<script src="../../js/app.js"></script>
+<script src="../../js/reveal.js"></script>
+</body>
+</html>

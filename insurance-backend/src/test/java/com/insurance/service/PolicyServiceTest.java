@@ -53,7 +53,7 @@ class PolicyServiceTest {
     @DisplayName("create auto-calculates the premium via the premium engine when requested")
     void create_autoCalculatePremium_usesEngineResult() {
         PolicyDTO dto = PolicyDTO.builder()
-                .start("2026-01-01").end("2027-01-01")
+                .start(LocalDate.now().toString()).end(LocalDate.now().plusYears(1).toString())
                 .sumAssured(new BigDecimal("100000"))
                 .autoCalculatePremium(true)
                 .custId(1).typeId(2)
@@ -88,7 +88,7 @@ class PolicyServiceTest {
     @DisplayName("create trusts a manually supplied premium when auto-calculate isn't requested")
     void create_manualPremium_skipsEngine() {
         PolicyDTO dto = PolicyDTO.builder()
-                .start("2026-01-01").end("2027-01-01")
+                .start(LocalDate.now().toString()).end(LocalDate.now().plusYears(1).toString())
                 .premium(new BigDecimal("500.00"))
                 .autoCalculatePremium(false)
                 .custId(1).typeId(2)
@@ -112,7 +112,7 @@ class PolicyServiceTest {
     @DisplayName("create rejects a missing customer id")
     void create_missingCustomerId_throwsBadRequest() {
         PolicyDTO dto = PolicyDTO.builder()
-                .start("2026-01-01").end("2027-01-01")
+                .start(LocalDate.now().toString()).end(LocalDate.now().plusYears(1).toString())
                 .sumAssured(new BigDecimal("100000"))
                 .autoCalculatePremium(true)
                 .typeId(2)
@@ -129,7 +129,7 @@ class PolicyServiceTest {
     @DisplayName("create rejects auto-calculate requests with no sum assured")
     void create_autoCalculateWithoutSumAssured_throwsBadRequest() {
         PolicyDTO dto = PolicyDTO.builder()
-                .start("2026-01-01").end("2027-01-01")
+                .start(LocalDate.now().toString()).end(LocalDate.now().plusYears(1).toString())
                 .autoCalculatePremium(true)
                 .custId(1).typeId(2)
                 .build();
@@ -143,7 +143,7 @@ class PolicyServiceTest {
     @DisplayName("create rejects a manual premium of zero or less")
     void create_manualPremiumNotPositive_throwsBadRequest() {
         PolicyDTO dto = PolicyDTO.builder()
-                .start("2026-01-01").end("2027-01-01")
+                .start(LocalDate.now().toString()).end(LocalDate.now().plusYears(1).toString())
                 .premium(BigDecimal.ZERO)
                 .autoCalculatePremium(false)
                 .custId(1).typeId(2)

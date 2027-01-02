@@ -15,25 +15,26 @@ An end-to-end Insurance Claims Management System built using **Java, Spring Boot
 - Track policy details and status.
 
 ### 3. Claims Management
-- Submit insurance claims with a description.
+- Submit insurance claims with a description and up to five JPG, PNG, or PDF supporting documents.
 - View and manage claim requests.
-- Approve or reject claims.
-- Track claim status and approved amounts.
+- Approve claims with an approved amount; a reason is required when the approved amount is lower than requested.
+- Reject claims with a required reason.
+- Track claim status, approved amounts, reasons, and status history.
 
 
 ## Try the demo (no account, no server)
 
-Open the login page and choose **Demo as customer** or **Demo as staff**. You can also link straight to it with `pages/login.html?demo=customer` or `pages/login.html?demo=admin`.
+Open the login page and choose **Demo as customer** or **Demo as staff**. You can also link straight to it with `frontend/pages/login.html?demo=customer` or `frontend/pages/login.html?demo=admin`.
 
-Demo mode uses made-up data stored in your browser (`js/demo.js`) and never calls the server. The home page price calculator still needs the backend.
+Demo mode uses made-up data stored in your browser (`frontend/js/demo.js`) and never calls the server. The home page price calculator still needs the backend.
 
 ## Screenshots
 
-![Home page](screenshots/home.png)
+![Home page](frontend/screenshots/home.png)
 
-![Premium calculator](screenshots/calculator.png)
+![Premium calculator](frontend/screenshots/calculator.png)
 
-![Login](screenshots/login.PNG)
+![Login](frontend/screenshots/login.png)
 
 ## Premium calculator
 
@@ -46,7 +47,14 @@ The home page calculator calls `GET /api/public/quote`. Nothing is saved on the 
 
 Rates and percentages are sample values for demonstration. They live in `QuoteCalculator.java`.
 
-To run the front end, serve the project folder (for example `python3 -m http.server 5500`) and open `http://localhost:5500`. Plans come from the Policy Types page in the admin area.
+To run the front end, serve the `frontend` folder:
+
+```bash
+cd frontend
+python3 -m http.server 5500
+```
+
+Then open `http://localhost:5500`. Plans come from the Policy Types page in the admin area.
 
 ## Technology Stack
 
@@ -103,7 +111,9 @@ That is all the database setup a new installation needs: in the default `dev` pr
 
 The API accepts browser requests from `http://localhost:5500` and `http://127.0.0.1:5500`. To serve the front end elsewhere, set `CORS_ALLOWED_ORIGINS` (comma-separated).
 
-No email, scheduler, PDF, or file-upload configuration is required. Never commit passwords or JWT secrets.
+Claim documents are stored under `insurance-backend/uploads/claims/` and are ignored by Git. Uploads are limited to
+five JPG, PNG, or PDF files, with a maximum of 10 MB per file. Never commit passwords, JWT secrets, uploaded
+documents, or customer data.
 
 ### 3. Run the Spring Boot Backend
 

@@ -9,6 +9,7 @@ import com.insurance.exception.ResourceNotFoundException;
 import com.insurance.model.*;
 import com.insurance.repository.*;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -30,6 +31,7 @@ public class ClaimService {
     private final ClaimStatusHistoryRepository historyRepo;
     private final ClaimAttachmentRepository attachmentRepo;
 
+    @Autowired
     public ClaimService(ClaimRepository repo,
                         PolicyRepository policyRepo,
                         CustomerRepository customerRepo,
@@ -42,6 +44,16 @@ public class ClaimService {
         this.typeRepo = typeRepo;
         this.historyRepo = historyRepo;
         this.attachmentRepo = attachmentRepo;
+    }
+
+    /** Backward-compatible constructor for callers that do not use attachments. */
+    @Deprecated
+    public ClaimService(ClaimRepository repo,
+                        PolicyRepository policyRepo,
+                        CustomerRepository customerRepo,
+                        PolicyTypeRepository typeRepo,
+                        ClaimStatusHistoryRepository historyRepo) {
+        this(repo, policyRepo, customerRepo, typeRepo, historyRepo, null);
     }
 
     public List<ClaimDTO> getAll() {
@@ -111,6 +123,12 @@ public class ClaimService {
         record(saved, "customer:" + custId);
         log.info("Claim created: id={}, polId={}, amount={}", saved.getId(), saved.getPolId(), saved.getAmount());
         return toDTO(saved);
+    }
+
+    /** Backward-compatible overload for claim creation without documents. */
+    @Deprecated
+    public ClaimDTO create(ClaimDTO dto, Integer custId) {
+        return create(dto, custId, null);
     }
 
     private void saveDocuments(Integer claimId, MultipartFile[] documents) {
@@ -185,6 +203,12 @@ public class ClaimService {
         return toDTO(saved);
     }
 
+    /** Backward-compatible overload for approvals without a reason. */
+    @Deprecated
+    public ClaimDTO approve(Integer id, BigDecimal approvedAmount, Long expectedVersion) {
+        return approve(id, approvedAmount, null, expectedVersion);
+    }
+
     @Transactional
     public ClaimDTO reject(Integer id, String reason, Long expectedVersion) {
         if (reason == null || reason.trim().isEmpty()) {
@@ -253,7 +277,7 @@ public class ClaimService {
                 .customerName(customerName)
                 .policyType(typeName)
                 .version(c.getVersion())
-                .attachments(attachmentRepo.findByClaimIdOrderByIdAsc(c.getId()).stream()
+                .attachments(attachmentRepo == null ? List.of() : attachmentRepo.findByClaimIdOrderByIdAsc(c.getId()).stream()
                         .map(a -> ClaimAttachmentDTO.builder().id(a.getId()).fileName(a.getFileName())
                                 .contentType(a.getContentType()).fileSize(a.getFileSize()).build())
                         .collect(Collectors.toList()))

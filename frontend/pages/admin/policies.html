@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <!-- Meta Information -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Policies | Insurance</title>
+  <link rel="icon" href="../../assets/logo.svg">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&display=swap">
+  <link rel="stylesheet" href="../../css/app.css">
+</head>
+
+<body>
+
+  <header class="top w">
+    <a class="logo" href="../../index.html"><img src="../../assets/logo.svg" alt="">InSurance</a>
+    <nav class="menu" aria-label="Main"><a href="dashboard.html">Dashboard</a><a href="customers.html">Customers</a><a href="policy-types.html">Policy Types</a><a href="policies.html" class=active>Policies</a><a href="claims.html">Claims</a></nav>
+    <div class="who"><span class="avatar">AD</span><span>Admin</span><button class="btn line btn-sm" onclick="logout()">Log out</button></div>
+  </header>
+
+  <!--  MAIN PAGE -->
+  <main>
+  <section class="pagehead tint"><div class="w">
+      <div><h1>Policies</h1><p>View and manage all insurance policy records</p><div class="acts"><button class="btn btn-primary" onclick="openAdd()">+ New Policy</button></div></div>
+      <aside class="note"><h2>Issuing a policy</h2><ol><li>Pick the customer and plan</li><li>Enter cover amount and dates</li><li>Premium is worked out for you</li></ol></aside>
+    </div></section>
+  <div class="page w">
+
+    <!-- Page Header -->
+    
+
+    <!-- POLICY TABLE CARD  -->
+    <div class="card">
+
+      <!-- Filters Section -->
+      <div class="bar">
+        <!-- Search Input -->
+        <input 
+          type="text" 
+          id="search" 
+          placeholder="Search policy no. or customer..." 
+          oninput="currentPage = 0; loadTable()"
+        >
+
+        <!-- Status Filter -->
+        <select id="filter-status" onchange="currentPage = 0; loadTable()">
+          <option value="">All Status</option>
+          <option>Active</option>
+          <option>Expired</option>
+        </select>
+      </div>
+
+      <!-- Table Section -->
+      <div class="table-wrap">
+        <table>
+
+          <!-- Table Head -->
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Policy No</th>
+              <th>Customer</th>
+              <th>Type</th>
+              <th>Start</th>
+              <th>End</th>
+              <th>Premium</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+
+          <!-- Dynamic Table Body -->
+          <tbody id="tbody"></tbody>
+
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <div class="bar" style="justify-content:flex-end;align-items:center;gap:10px">
+        <span id="page-info" style="font-size:13px;color:#64748b"></span>
+        <button class="btn btn-sm btn-gray" id="prev-page" onclick="changePage(-1)">‹ Prev</button>
+        <button class="btn btn-sm btn-gray" id="next-page" onclick="changePage(1)">Next ›</button>
+      </div>
+
+    </div>
+  </div>
+  </main>
+  <footer id="contact"><div class="w foot">
+  <div><h3>InSurance</h3><p>Demonstration project built with Java, Spring Boot and MySQL. Not a real insurance company.</p></div>
+  <div><h3>Contact</h3><p>Kiran Shinde<br><a href="https://github.com/kiranshinde24" target="_blank" rel="noopener">GitHub: kiranshinde24</a><br><a href="https://www.linkedin.com/in/kiran-shinde24/" target="_blank" rel="noopener">LinkedIn: Kiran Shinde</a></p>
+  <!-- Add your own: <p><a href="mailto:you@example.com">you@example.com</a><br>+91 00000 00000</p> --></div>
+  <div><h3>Quick links</h3><p><a href="../../index.html">Home page</a><br><a href="../../index.html#plans">Plans</a><br><a href="../../index.html#calculator">Get a price</a></p></div>
+</div></footer>
+
+  <!-- MODAL (ADD / EDIT POLICY)  -->
+  <div class="overlay" id="modal">
+    <div class="modal">
+
+      <!-- Modal Header -->
+      <div class="modal-header">
+        <h3 id="modal-title">New Policy</h3>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="modal-body">
+
+        <!-- Hidden Field for Edit -->
+        <input type="hidden" id="edit-id">
+
+        <div class="form-row">
+
+          <!-- Policy Number -->
+          <div class="field">
+            <label for="f-polno">Policy Number</label>
+            <input type="text" id="f-polno" placeholder="Assigned automatically" disabled>
+          </div>
+
+          <!-- Start Date -->
+          <div class="field">
+            <label>Start Date</label>
+            <input type="date" id="f-start">
+          </div>
+
+          <!-- End Date -->
+          <div class="field">
+            <label>End Date</label>
+            <input type="date" id="f-end">
+          </div>
+
+          <!-- Sum Assured -->
+          <div class="field">
+            <label>Sum Assured (&#x20B9;)</label>
+            <input type="number" id="f-sum-assured" placeholder="500000" min="0">
+          </div>
+
+          <!-- Customer Dropdown -->
+          <div class="field">
+            <label>Customer *</label>
+            <select id="f-cust"></select>
+          </div>
+
+          <!-- Policy Type Dropdown -->
+          <div class="field">
+            <label>Policy Type *</label>
+            <select id="f-type"></select>
+          </div>
+
+          <!-- Premium -->
+          <div class="field">
+            <label>Premium (&#x20B9;) *</label>
+            <input type="number" id="f-premium" placeholder="12000" min="0">
+            <small id="f-premium-hint" style="color:#64748b;font-size:12px">Fill sum assured, customer &amp; type to auto-calculate.</small>
+            <div id="premium-breakdown" style="display:none;margin-top:12px;padding:12px 14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;font-size:12px;color:#475569;line-height:1.8">
+              <div style="font-weight:700;color:#1e293b;margin-bottom:3px">Premium breakdown</div>
+              <div>Sum assured: <b id="breakdown-sum-assured"></b></div>
+              <div>Base rate: <b id="breakdown-base-rate"></b></div>
+              <div>Age factor: <b id="breakdown-age-factor"></b></div>
+              <div>Risk factor: <b id="breakdown-risk-factor"></b></div>
+              <div>Term: <b id="breakdown-term-years"></b> years</div>
+              <div style="margin-top:3px;color:#166534;font-weight:700">Final premium: ₹<span id="breakdown-premium"></span></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="modal-footer">
+        <button class="btn btn-gray" onclick="closeModal('modal')">Cancel</button>
+        <button class="btn btn-primary" onclick="savePolicy(this)">Save Policy</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast"></div>
+
+  <!-- Scripts -->
+  <script src="../../js/demo.js"></script>
+  <script src="../../js/common.js"></script>
+  <script src="../../js/admin/policies.js"></script>
+
+<script src="../../js/app.js"></script>
+<script src="../../js/reveal.js"></script>
+</body>
+</html>
