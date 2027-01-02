@@ -2,6 +2,10 @@
 
 An end-to-end Insurance Claims Management System built using **Java, Spring Boot, MySQL, HTML, CSS, JavaScript**. The application manages policy types, policies, customers, and claims.
 
+## Live Demo
+
+[Open the deployed application](https://insurance-management-system-n1uh.netlify.app/)
+
 ## Key Features
 
 ### 1. Role-Based Management
